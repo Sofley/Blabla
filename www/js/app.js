@@ -1,4 +1,4 @@
-import { state, loadContent, currentDay } from './store.js';
+import { state, loadContent, currentDay, device } from './store.js';
 import { setLang } from './i18n.js';
 import { initDelegation, setRerender, currentScreen, applyLook } from './core.js';
 import { toast, plugin } from './util.js';
@@ -12,7 +12,7 @@ const ROUTES = {
   review: lang.review, tests: lang.tests, test: lang.test,
   it: itScreens.it, itday: itScreens.itday, trace: itScreens.trace, sandbox: itScreens.sandbox,
   project: itScreens.project, security: itScreens.security,
-  settings: me.settings, themes: me.themes, avatars: me.avatars, profile: me.profile,
+  settings: me.settings, themes: me.themes, avatars: me.avatars, profile: me.profile, export: me.exportScreen,
 };
 
 function route() {
@@ -21,6 +21,9 @@ function route() {
   if (!state.profile && target !== 'splash') target = 'login';
   if (state.profile && target === 'login') target = 'home';
   if (target === 'lesson' && !params[0]) params[0] = String(currentDay());
+  const uiLang = state.profile ? state.settings.ui : device.ui;
+  if (document.documentElement.lang !== uiLang) setLang(uiLang);
+  applyLook();
   const run = () => {
     try { ROUTES[target](params); }
     catch (e) {
@@ -46,7 +49,7 @@ async function backgroundChecks() {
 
 async function main() {
   await loadContent();
-  setLang(state.settings.ui);
+  setLang(state.profile ? state.settings.ui : device.ui);
   initDelegation();
   window.addEventListener('hashchange', route);
   window.addEventListener('lc-toast', (e) => toast(e.detail));

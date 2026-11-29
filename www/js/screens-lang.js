@@ -1,7 +1,7 @@
-import { state, save, getContent, currentDay, streak, dayData, isTestDay, weekOf, markWord, dueWords, learnedCount, findWord, wordWithNotes, isoDay } from './store.js';
+import { state, save, getContent, currentDay, streak, dayData, isTestDay, weekOf, markWord, dueWords, learnedCount, findWord, wordWithNotes, isoDay, device, saveDevice, listAccounts, getAccount, createAccount, checkPin, setPin, validPin, importBackup, login as login_ } from './store.js';
 import { screen, header, go, rerender, greetingKey } from './core.js';
 import { t, setLang } from './i18n.js';
-import { esc, ICON, toast } from './util.js';
+import { esc, ICON, toast, pickTextFile } from './util.js';
 import { avatarHTML } from './visuals.js';
 import { speak, openUrl } from './services.js';
 
@@ -15,13 +15,33 @@ function wordValue(word, code) {
   return esc(v);
 }
 
-function exampleBlock(e) {
-  return `<div class="stack-s small" style="line-height:1.5">
-    <b>«${esc(e.ru)}»</b>
-    <span>${esc(e.en)} · ${esc(e.tr)} · ${esc(e.uz)}</span>
-    <span><span class="ar">${esc(e.ar)}</span> <span class="muted">${esc(e.arT)}</span></span>
-    <span><span class="zh">${esc(e.zh)}</span> <span class="muted">${esc(e.zhT)}</span></span>
+const SAY = (lang, text, label) => `<button class="say" data-act="say" data-l="${lang}" data-t="${esc(text)}" aria-label="Озвучить: ${esc(label || lang)}">${ICON.speaker}</button>`;
+// One sentence in all languages, each line with its own speaker button.
+export function sentenceBlock(e, tag) {
+  const line = (k, L, body) => `<div class="sline"><b class="tiny muted">${L}</b><span class="grow">${body}</span>${k === 'uz' ? '' : SAY(k, e[k], L)}</div>`;
+  return `<div class="stack-s small sent">
+    ${tag ? `<span class="tag ${tag === 'Разговорный' ? 'tag-c' : 'tag-f'}">${tag}</span>` : ''}
+    <b style="font-size:15px">«${esc(e.ru)}»</b>
+    ${line('en', 'EN', esc(e.en))}
+    ${line('tr', 'TR', esc(e.tr))}
+    ${line('ar', 'AR', `<span class="ar">${esc(e.ar)}</span><br><span class="muted">${esc(e.arT)}</span>`)}
+    ${line('zh', 'ZH', `<span class="zh">${esc(e.zh)}</span><br><span class="muted">${esc(e.zhT)}</span>`)}
+    ${line('uz', 'UZ', esc(e.uz))}
   </div>`;
+}
+const exampleBlock = (e) => sentenceBlock(e);
+const HR = '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">';
+export function grammarBlock(gram, title) {
+  const names = { en: 'Английский', tr: 'Турецкий', ar: 'Арабский', zh: 'Китайский' };
+  return ['en', 'tr', 'ar', 'zh'].map((k) => {
+    const x = gram && gram[k];
+    if (!x) return '';
+    return `<div class="stack-s small" style="line-height:1.5">
+      <span class="h3">${names[k]}${title && title[k] ? ` · <span class="muted" style="font-weight:500">${esc(title[k])}</span>` : ''}</span>
+      <span>${esc(x.rule)}</span>
+      ${x.ex.map((e) => `<div class="sline"><span class="grow"><span class="${k === 'ar' ? 'ar' : k === 'zh' ? 'zh' : ''}" style="font-weight:600">${esc(e.t)}</span>${e.tr ? `<br><span class="muted">${esc(e.tr)}</span>` : ''}<br><span class="muted">— ${esc(e.ru)}</span></span>${SAY(k, e.t)}</div>`).join('')}
+    </div>`;
+  }).join(HR);
 }
 
 // ---------------- splash ----------------
@@ -77,47 +97,104 @@ export function splash() {
   }, {}, { full: true });
 }
 
-// ---------------- login ----------------
-let showRestore = false;
+// ---------------- login: accounts + PIN ----------------
+const LG = { mode: null, id: null, pin: '', first: '', fails: 0, lockUntil: 0 };
+const PIN_DOTS = () => `<div class="pin-dots" aria-label="Введено цифр: ${LG.pin.length} из 4">${[0, 1, 2, 3].map((i) => `<i class="${i < LG.pin.length ? 'on' : ''}"></i>`).join('')}</div>`;
+const KEYPAD = () => `<div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k) => k ? `<button type="button" data-act="key" data-k="${k}" aria-label="${k === '⌫' ? 'Стереть' : k}">${k}</button>` : '<span></span>').join('')}</div>`;
+
 export function login() {
-  const ui = state.settings.ui;
+  const accs = listAccounts();
+  if (!LG.mode) LG.mode = accs.length ? 'list' : 'new';
+  if (LG.mode === 'list' && !accs.length) LG.mode = 'new';
+  const ui = device.ui;
+  const acc = LG.id ? getAccount(LG.id) : null;
+  let body = '';
+  if (LG.mode === 'list') {
+    body = `<p class="muted" style="margin:0">Кто занимается? Выберите себя и введите PIN.</p>
+      <div class="stack-s">${accs.map((a) => `<button class="card link row" data-act="pick" data-id="${esc(a.id)}" style="text-align:start;gap:14px">${avatarHTML(a.avatar, 48, a.photo)}<span class="grow"><b style="font-size:17px">${esc(a.name)}</b><br><span class="small muted">${a.pin ? 'вход по PIN-коду' : 'нужно задать PIN'}</span></span>${ICON.chev}</button>`).join('')}</div>
+      <button class="btn" data-act="mode" data-v="new">+ Новый пользователь</button>
+      <button class="btn" data-act="mode" data-v="restore">${esc(t('restore'))}</button>`;
+  } else if (LG.mode === 'pin' || LG.mode === 'setpin' || LG.mode === 'confirm') {
+    const title = LG.mode === 'pin' ? 'Введите PIN' : LG.mode === 'setpin' ? 'Придумайте PIN из 4 цифр' : 'Повторите PIN';
+    const locked = Date.now() < LG.lockUntil;
+    body = `<div class="stack" style="align-items:center;text-align:center">
+        ${avatarHTML(acc.avatar, 72, acc.photo)}
+        <span class="h2">${esc(acc.name)}</span>
+        <span class="muted">${locked ? `Слишком много попыток. Подождите ${Math.ceil((LG.lockUntil - Date.now()) / 1000)} с` : title}</span>
+        ${PIN_DOTS()}${KEYPAD()}
+      </div>
+      <button class="btn" data-act="mode" data-v="list">Другой пользователь</button>
+      ${LG.mode === 'pin' ? '<span class="tiny muted" style="text-align:center">Забыли PIN? Восстановите прогресс из файла резервной копии на экране входа.</span>' : ''}`;
+  } else if (LG.mode === 'new') {
+    body = `<p class="muted" style="margin:0;line-height:1.5">Каждый пользователь видит только свой прогресс. Данные хранятся на этом телефоне.</p>
+      <label class="field">${esc(t('name'))}<input type="text" id="f-name" autocomplete="name" maxlength="40" placeholder="Имя"></label>
+      <label class="field">PIN — 4 цифры<input type="password" id="f-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
+      <label class="field">Повторите PIN<input type="password" id="f-pin2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
+      <button class="btn primary" data-act="create">${esc(t('create'))}</button>
+      ${accs.length ? '<button class="btn" data-act="mode" data-v="list">Назад к списку</button>' : `<button class="btn" data-act="mode" data-v="restore">${esc(t('restore'))}</button>`}`;
+  } else if (LG.mode === 'restore') {
+    body = `<div class="card stack-s"><span class="h3">Восстановить прогресс</span>
+        <span class="small muted" style="line-height:1.45">Выберите файл резервной копии (.json), сохранённый в «Профиль → Резервная копия», или вставьте текстовый код.</span>
+        <button class="btn primary" data-act="restoreFile">Выбрать файл</button>
+        <textarea id="f-backup" placeholder="или вставьте код"></textarea>
+        <button class="btn" data-act="restoreCode">Восстановить из кода</button></div>
+      <button class="btn" data-act="mode" data-v="${accs.length ? 'list' : 'new'}">Назад</button>`;
+  }
   const html = `<div class="stack" style="max-width:520px;margin:0 auto">
-    <div style="width:56px;height:56px;border-radius:16px;background:#4338CA;display:flex;align-items:center;justify-content:center;margin-top:24px">${ICON.logo}</div>
-    <h1 class="h1">LinguaCode</h1>
-    <p class="muted" style="margin:0;line-height:1.5">5 языков и 4 языка программирования — по плану, каждый день. Все данные хранятся на этом телефоне.</p>
-    <div class="row wrap">${['Привет', 'Salom', 'Hello', 'Merhaba'].map((x) => `<span class="chip">${x}</span>`).join('')}<span class="chip ar">مرحبا</span><span class="chip zh">你好</span></div>
-    <label class="field">${esc(t('name'))}<input type="text" id="f-name" autocomplete="name" maxlength="40" placeholder="Саидахрор"></label>
-    <label class="field">${esc(t('email'))}<input type="email" id="f-email" autocomplete="email" maxlength="80" placeholder="name@mail.com"></label>
-    <button class="btn primary" data-act="create">${esc(t('create'))}</button>
-    <button class="btn" data-act="toggleRestore">${esc(t('restore'))}</button>
-    ${showRestore ? `<div class="card stack-s"><span class="small muted">Вставьте код резервной копии из «Профиль → Резервная копия».</span><textarea id="f-backup" placeholder="Код копии"></textarea><button class="btn" data-act="restore">Восстановить</button></div>` : ''}
+    <div class="row" style="margin-top:16px;gap:12px"><div style="width:48px;height:48px;border-radius:14px;background:#4338CA;display:flex;align-items:center;justify-content:center">${ICON.logo}</div><h1 class="h1" style="margin:0">LinguaCode</h1></div>
+    ${body}
     <div class="stack-s"><span class="small muted">${esc(t('uiLang'))}</span>
       <div class="seg" style="grid-template-columns:repeat(3,1fr)">
         ${[['ru', 'Русский'], ['en', 'English'], ['ar', 'العربية']].map(([k, l]) => `<button data-act="ui" data-v="${k}" class="${ui === k ? 'on' : ''}">${l}</button>`).join('')}
       </div>
     </div>
   </div>`;
+  const enter = (id) => { login_(id); LG.mode = null; LG.id = null; LG.pin = ''; go('#home'); };
+  const restored = (id) => { toast('Прогресс восстановлен'); LG.id = id; LG.pin = ''; LG.mode = getAccount(id).pin ? 'pin' : 'setpin'; rerender(); };
   screen('login', html, {
-    create: () => {
+    pick: (el) => { LG.id = el.dataset.id; LG.pin = ''; LG.mode = getAccount(LG.id).pin ? 'pin' : 'setpin'; rerender(); },
+    mode: (el) => { LG.mode = el.dataset.v; LG.pin = ''; rerender(); },
+    key: async (el) => {
+      if (Date.now() < LG.lockUntil) return;
+      const k = el.dataset.k;
+      if (k === '⌫') { LG.pin = LG.pin.slice(0, -1); rerender(); return; }
+      if (LG.pin.length >= 4) return;
+      LG.pin += k;
+      rerender();
+      if (LG.pin.length < 4) return;
+      const pin = LG.pin;
+      if (LG.mode === 'pin') {
+        if (await checkPin(LG.id, pin)) { LG.fails = 0; enter(LG.id); return; }
+        LG.fails++;
+        if (LG.fails >= 5) { LG.fails = 0; LG.lockUntil = Date.now() + 30000; setTimeout(rerender, 30500); }
+        toast('Неверный PIN');
+      } else if (LG.mode === 'setpin') {
+        LG.first = pin; LG.mode = 'confirm';
+      } else if (LG.mode === 'confirm') {
+        if (pin === LG.first) { await setPin(LG.id, pin); toast('PIN сохранён'); enter(LG.id); return; }
+        toast('PIN не совпал — придумайте заново'); LG.mode = 'setpin';
+      }
+      LG.pin = '';
+      setTimeout(rerender, 150);
+    },
+    create: async () => {
       const name = document.getElementById('f-name').value.trim();
-      const email = document.getElementById('f-email').value.trim();
+      const pin = document.getElementById('f-pin').value.trim();
+      const pin2 = document.getElementById('f-pin2').value.trim();
       if (!name) { toast('Введите имя'); document.getElementById('f-name').focus(); return; }
-      state.profile = { name, email, avatar: 'ar1', photo: null, status: 'Учусь каждый день', statusColor: '#15803D', created: isoDay() };
-      state.startDate = isoDay();
-      save();
-      go('#home');
+      if (!validPin(pin)) { toast('PIN — ровно 4 цифры'); document.getElementById('f-pin').focus(); return; }
+      if (pin !== pin2) { toast('PIN-коды не совпадают'); document.getElementById('f-pin2').focus(); return; }
+      enter(await createAccount(name, pin));
     },
-    toggleRestore: () => { showRestore = !showRestore; rerender(); },
-    restore: async () => {
-      try {
-        const { importBackup } = await import('./store.js');
-        importBackup(document.getElementById('f-backup').value);
-        toast('Прогресс восстановлен');
-        location.hash = '#home';
-        location.reload();
-      } catch (e) { toast('Код не подошёл — проверьте, что скопирован целиком'); }
+    restoreFile: async () => {
+      const text = await pickTextFile();
+      if (!text) return;
+      try { restored(importBackup(text)); } catch (e) { toast('Файл не подошёл — нужен файл копии LinguaCode'); }
     },
-    ui: (el) => { state.settings.ui = el.dataset.v; save(); setLang(el.dataset.v); rerender(); },
+    restoreCode: () => {
+      try { restored(importBackup(document.getElementById('f-backup').value)); } catch (e) { toast('Код не подошёл — проверьте, что скопирован целиком'); }
+    },
+    ui: (el) => { device.ui = el.dataset.v; saveDevice(); setLang(el.dataset.v); rerender(); },
   });
 }
 
@@ -259,9 +336,15 @@ export function lesson(params) {
     </div>
     <div class="seg" style="grid-template-columns:repeat(3,1fr)">${tabs.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${L.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="card">
-      ${L.tab === 'ex' ? (day.examples.length ? day.examples.map(exampleBlock).join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">') : '<span class="small muted">Составьте 3 своих примера с этим словом: бытовой, рабочий и устойчивое выражение.</span>') : ''}
+      ${L.tab === 'ex' ? (() => {
+        const u = words[L.idx].use;
+        const parts = [];
+        if (u) parts.push(sentenceBlock(u.c, 'Разговорный'), sentenceBlock(u.f, 'Письменный'));
+        if (day.examples.length) parts.push(`<span class="label">Примеры дня</span>${day.examples.map(exampleBlock).join(HR)}`);
+        return parts.length ? parts.join(HR) : '<span class="small muted">Составьте 3 своих примера с этим словом: бытовой, рабочий и устойчивое выражение.</span>';
+      })() : ''}
       ${L.tab === 'rev' ? (reviewWords.length ? `<div class="small muted" style="margin-bottom:6px">Используйте эти слова в своих примерах:</div>${reviewWords.map((r) => `<div class="small" style="padding:4px 0"><b>${esc(r.ru)}</b> — ${r.en ? `${esc(r.en)} · ${esc(r.tr)} · <span class="ar">${esc(r.ar)}</span> · <span class="zh">${esc(r.zh)}</span>` : '<span class="muted">перевод в уроке</span>'}</div>`).join('')}` : '<span class="small muted">Первый день — повторять пока нечего.</span>') : ''}
-      ${L.tab === 'gr' ? `<div class="stack-s small" style="line-height:1.45"><div><b>EN:</b> ${esc(week.grammar.en)}</div><div><b>TR:</b> ${esc(week.grammar.tr)}</div><div><b>AR:</b> ${esc(week.grammar.ar)}</div><div><b>ZH:</b> ${esc(week.grammar.zh)}</div></div>` : ''}
+      ${L.tab === 'gr' ? (week.gram ? grammarBlock(week.gram, week.grammar) : `<div class="stack-s small" style="line-height:1.45"><div><b>EN:</b> ${esc(week.grammar.en)}</div><div><b>TR:</b> ${esc(week.grammar.tr)}</div><div><b>AR:</b> ${esc(week.grammar.ar)}</div><div><b>ZH:</b> ${esc(week.grammar.zh)}</div></div>`) : ''}
     </div>
     <div class="btns">
       <button class="btn" data-act="again">${esc(t('repeat'))}</button>
@@ -269,7 +352,7 @@ export function lesson(params) {
     </div>
   </div>`;
   screen('lesson', html, {
-    say: (el) => speak(el.dataset.t, el.dataset.l),
+    say: (el) => speak(el.dataset.t, el.dataset.l, el),
     tab: (el) => { L.tab = el.dataset.v; rerender(); },
     know: () => { markWord(id, true); L.idx++; rerender(); },
     again: () => { markWord(id, false); L.idx++; rerender(); },
@@ -317,12 +400,14 @@ export function review() {
     body = word ? `<div class="card stack-s"><span class="small muted">Осталось: ${R.queue.length}</span><span class="big-word">${esc(word.ru)}</span>
       ${R.show ? `<div class="list">${LANGS.map(([k, Lb]) => `<div class="wordrow"><b class="tiny muted">${Lb}</b><span>${word[k] ? (dd.day.words[i][k] ? wordValue(dd.day.words[i], k) : esc(word[k])) : '<span class="muted small">—</span>'}</span><span></span></div>`).join('')}</div>` : '<span class="small muted">Вспомните перевод на 5 языков, затем откройте ответ.</span>'}
     </div>
+    ${R.show && dd.day.words[i].use ? `<div class="card">${sentenceBlock(dd.day.words[i].use.c, 'Разговорный')}${HR}${sentenceBlock(dd.day.words[i].use.f, 'Письменный')}</div>` : ''}
     ${R.show ? `<div class="btns"><button class="btn" data-act="again">${esc(t('repeat'))}</button><button class="btn primary" data-act="know">${esc(t('know'))}</button></div>` : '<button class="btn primary" data-act="show">Показать ответ</button>'}` : '';
     if (!word) { R.queue.shift(); return review(); }
   }
   void c;
   screen('review', `<div class="stack" style="max-width:640px;margin:0 auto">${header(esc(t('review')), '#home')}${body}</div>`, {
     show: () => { R.show = true; rerender(); },
+    say: (el) => speak(el.dataset.t, el.dataset.l, el),
     know: () => { markWord(id, true); R.queue.shift(); R.show = false; rerender(); },
     again: () => { markWord(id, false); R.queue.push(R.queue.shift()); R.show = false; rerender(); },
   }, {}, { tab: 'langs' });

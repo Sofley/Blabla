@@ -46,6 +46,33 @@ jobs:
           fi
           echo "window.LC_VERSION = \"$VER\";" > www/js/version.js
 
+      - uses: actions/setup-python@v5
+        if: steps.v.outputs.skip != 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Voice cache
+        if: steps.v.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            www/audio
+            .voices
+          key: voices-${{ hashFiles('www/data/content.json', 'tools/voices.py') }}
+          restore-keys: voices-
+
+      - name: Record pronunciation (Piper neural voices)
+        if: steps.v.outputs.skip != 'true'
+        id: voices
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          pip install -q piper-tts==1.8.0
+          python tools/voices.py .voices 2>&1 | tee voices.log
+          M=$(tail -n 8 voices.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=voices::$M"
+
       - name: Install and sync
         id: sync
         if: steps.v.outputs.skip != 'true'

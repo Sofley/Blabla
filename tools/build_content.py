@@ -6,7 +6,7 @@ content.json from GitHub and use it without a new APK.
 import json
 import pathlib
 
-VERSION = 1
+VERSION = 2
 
 def w(ru, uz, en, tr, ar, arT, zh, zhT, note=""):
     return {"ru": ru, "uz": uz, "en": en, "tr": tr, "ar": ar, "arT": arT, "zh": zh, "zhT": zhT, "note": note}
@@ -335,6 +335,22 @@ content = {
     "security": [{"n": n, "week": wk, "title": t, "text": tx, "practice": p} for n, wk, t, tx, p in security],
     "project": [{"n": n, "day": day, "title": t, "task": task, "hint": h} for n, day, t, task, h in project_steps],
 }
+
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from content_extra import USES, GRAMMAR  # noqa: E402
+
+KEYS = ("ru", "uz", "en", "tr", "ar", "arT", "zh", "zhT")
+matched = 0
+for wk in content["weeks"]:
+    wk["gram"] = GRAMMAR[wk["n"]]
+    for d in wk["days"]:
+        for x in d["words"]:
+            if x["ru"] in USES:
+                c, f = USES[x["ru"]]
+                x["use"] = {"c": dict(zip(KEYS, c)), "f": dict(zip(KEYS, f))}
+                matched += 1
+assert matched == len(USES), f"examples matched {matched} of {len(USES)}"
 
 out = pathlib.Path(__file__).resolve().parent.parent / "www" / "data" / "content.json"
 out.parent.mkdir(parents=True, exist_ok=True)

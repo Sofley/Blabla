@@ -186,3 +186,30 @@ details.card > summary::-webkit-details-marker { display: none; }
 @keyframes lc-fill { from { width: 0; } to { width: 100%; } }
 @keyframes lc-rain { from { transform: translateY(-120%); } to { transform: translateY(160%); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; } }
+
+/* PIN entry */
+.pin-dots { display: flex; gap: 16px; justify-content: center; margin: 8px 0 4px; }
+.pin-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.pin-dots i.on { background: var(--accent); }
+.keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; }
+.keypad button { height: 64px; border-radius: 32px; border: 1px solid var(--line); background: rgb(var(--card-rgb)); color: var(--ink); font-size: 26px; font-weight: 600; font-family: var(--font); cursor: pointer; }
+.keypad button:active { background: var(--accent-soft); }
+
+/* example sentences */
+.sent .sline, .sline { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+.sline > b { width: 22px; flex: none; padding-top: 3px; }
+.say { width: 34px; height: 34px; flex: none; border-radius: 17px; border: 1px solid var(--line); background: transparent; color: var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.say svg { width: 18px; height: 18px; }
+.say.playing { background: var(--accent-soft); }
+.tag { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .3px; padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
+.tag-c { background: #FEF3C7; color: #92400E; }
+.tag-f { background: var(--accent-soft); color: var(--accent); }
+
+/* code examples, input echo, preview */
+pre.example { margin: 0; padding: 12px; border-radius: 12px; background: #11131F; color: #E6E8F2; font-family: var(--mono); font-size: 13px; line-height: 1.5; overflow: auto; max-height: 320px; white-space: pre; }
+.out .in { color: #FCD34D; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pv-wrap { position: relative; }
+.pv-wrap.full { position: fixed; inset: 0; z-index: 60; background: #fff; padding-top: var(--top); }
+.pv-wrap.full .preview { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.pv-close { position: absolute; right: 12px; top: calc(var(--top) + 8px); z-index: 2; }

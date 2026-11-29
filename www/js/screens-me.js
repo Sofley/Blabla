@@ -1,7 +1,7 @@
-import { state, save, getContent, currentDay, learnedCount, exportBackup, importBackup, resetAll, isoDay } from './store.js';
+import { state, save, getContent, currentDay, learnedCount, exportBackup, exportBackupJSON, importBackup, isoDay, device, saveDevice, logout, deleteAccount, currentAccountId, checkPin, setPin, validPin } from './store.js';
 import { screen, header, rerender, applyLook, SWATCHES } from './core.js';
 import { t, setLang } from './i18n.js';
-import { esc, toast, fileToDataURL, ICON } from './util.js';
+import { esc, toast, fileToDataURL, ICON, saveFile, pickTextFile, printHtml } from './util.js';
 import { avatarHTML, AVATARS, AVATAR_GROUPS, THEMES, themeLayer } from './visuals.js';
 import { appVersion, checkApp, checkContent, openUrl } from './services.js';
 
@@ -73,7 +73,7 @@ export function settings() {
     },
     theme: (el) => { s.theme = el.dataset.v; save(); rerender(); },
     widget: (el) => { s.widgets[el.dataset.k] = !s.widgets[el.dataset.k]; save(); rerender(); },
-    ui: (el) => { s.ui = el.dataset.v; save(); setLang(s.ui); rerender(); },
+    ui: (el) => { s.ui = el.dataset.v; device.ui = s.ui; saveDevice(); save(); setLang(s.ui); rerender(); },
     download: () => openUrl(upd.url),
     checkUpd: async () => {
       toast('Проверяю…');
@@ -140,6 +140,7 @@ export function avatars() {
 const STATUSES = [['Учусь каждый день', '#15803D'], ['Готовлюсь к тесту', '#B45309'], ['Пишу код', '#4338CA'], ['Не беспокоить', '#B91C1C']];
 let tab = 'lang';
 let showBackup = false;
+let pinMode = false;
 export function profile() {
   const c = getContent();
   const p = state.profile;
@@ -181,26 +182,101 @@ export function profile() {
     <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['lang', 'Языки'], ['it', 'Код'], ['sec', 'Защита']].map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="card" style="padding:6px 16px">${rows[tab].map(([n, v, of]) => `<div class="stack-s" style="padding:10px 0;border-top:1px solid var(--line)"><div class="between small"><b>${esc(n)}</b><span class="muted">${v} / ${of}</span></div><div class="bar" style="height:6px"><i style="width:${Math.min(100, Math.round((v / of) * 100))}%"></i></div></div>`).join('')}</div>
     <div class="stack-s"><span class="small muted" style="font-weight:600">Достижения</span><div class="row wrap">${ach.length ? ach.map((a) => `<span class="chip" style="background:var(--accent-soft);color:var(--accent-text);border:0;font-weight:600">${esc(a)}</span>`).join('') : '<span class="small muted">Появятся после первых дней</span>'}</div></div>
-    <div class="card stack-s"><div class="between"><span class="h3">${esc(t('backup'))}</span><button class="btn small" data-act="backup">${showBackup ? 'Скрыть' : 'Показать'}</button></div>
-      <span class="small muted" style="line-height:1.45">Данные хранятся только на этом телефоне. Скопируйте код и сохраните его, например, в «Избранном» Telegram — с ним прогресс восстановится на новом телефоне.</span>
-      ${showBackup ? `<textarea readonly id="bk" style="font-family:var(--mono);font-size:11px;min-height:80px">${esc(exportBackup())}</textarea><div class="btns"><button class="btn small" data-act="copyBk">Копировать код</button><button class="btn small" data-act="importBk">Восстановить из кода</button></div>` : ''}
+    <a class="card link between" href="#export"><span><span class="h3">Экспорт уроков</span><br><span class="small muted">Word или PDF — распечатать и повторять</span></span>${ICON.chev}</a>
+    <div class="card stack-s"><span class="h3">${esc(t('backup'))}</span>
+      <span class="small muted" style="line-height:1.45">Данные хранятся только на этом телефоне. Сохраните файл копии в «Файлы», Google Диск или «Избранное» Telegram — с ним прогресс восстановится на любом телефоне.</span>
+      <div class="btns"><button class="btn primary" data-act="saveBk">Сохранить в файл</button><button class="btn" data-act="openBk">Восстановить из файла</button></div>
+      <button class="btn small" data-act="backup">${showBackup ? 'Скрыть текстовый код' : 'Текстовый код копии'}</button>
+      ${showBackup ? `<textarea readonly id="bk" style="font-family:var(--mono);font-size:11px;min-height:80px">${esc(exportBackup())}</textarea><button class="btn small" data-act="copyBk">Копировать код</button>` : ''}
+    </div>
+    <div class="card stack-s"><span class="h3">PIN-код</span>
+      ${pinMode ? `<label class="field small">Текущий PIN<input type="password" id="p-old" inputmode="numeric" maxlength="4" autocomplete="current-password"></label>
+        <label class="field small">Новый PIN<input type="password" id="p-new" inputmode="numeric" maxlength="4" autocomplete="new-password"></label>
+        <div class="btns"><button class="btn" data-act="pinCancel">Отмена</button><button class="btn primary" data-act="pinSave">Сохранить PIN</button></div>`
+        : '<button class="btn" data-act="pinEdit">Сменить PIN</button>'}
     </div>
     <span class="small muted">${p.email ? esc(p.email) + ' · ' : ''}аккаунт с ${esc(p.created || state.startDate || '')}</span>
-    <button class="btn danger" data-act="logout">${esc(t('logout'))}</button>
+    <button class="btn" data-act="switchUser">Сменить пользователя</button>
+    <button class="btn danger" data-act="logout">Удалить мой аккаунт с телефона</button>
   </div>`;
   screen('profile', html, {
     tab: (el) => { tab = el.dataset.v; rerender(); },
     status: (el) => { p.status = el.dataset.v; p.statusColor = el.dataset.c; save(); rerender(); },
     backup: () => { showBackup = !showBackup; rerender(); },
     copyBk: async () => { try { await navigator.clipboard.writeText(exportBackup()); toast('Код скопирован'); } catch (_) { document.getElementById('bk').select(); toast('Выделите и скопируйте код'); } },
-    importBk: () => {
-      const code = prompt('Вставьте код резервной копии');
-      if (!code) return;
-      try { importBackup(code); toast('Прогресс восстановлен'); location.reload(); } catch (_) { toast('Код не подошёл'); }
+    saveBk: async () => {
+      try { await saveFile(`LinguaCode-${(p.name || 'user').replace(/[^\p{L}\d]+/gu, '_')}-${isoDay()}.json`, exportBackupJSON(), 'application/json'); }
+      catch (e) { toast('Не удалось сохранить файл: ' + (e.message || e)); }
     },
-    logout: () => { if (confirm('Удалить аккаунт и весь прогресс с этого телефона? Сначала сохраните резервную копию.')) resetAll(); },
+    openBk: async () => {
+      const text = await pickTextFile();
+      if (!text) return;
+      if (!confirm('Заменить текущий прогресс данными из файла?')) return;
+      try { importBackup(text); toast('Прогресс восстановлен'); rerender(); } catch (_) { toast('Файл не подошёл'); }
+    },
+    pinEdit: () => { pinMode = true; rerender(); },
+    pinCancel: () => { pinMode = false; rerender(); },
+    pinSave: async () => {
+      const oldPin = document.getElementById('p-old').value.trim();
+      const newPin = document.getElementById('p-new').value.trim();
+      if (!(await checkPin(currentAccountId(), oldPin))) { toast('Текущий PIN неверный'); return; }
+      if (!validPin(newPin)) { toast('Новый PIN — ровно 4 цифры'); return; }
+      await setPin(currentAccountId(), newPin);
+      pinMode = false;
+      toast('PIN изменён');
+      rerender();
+    },
+    switchUser: () => { logout(); location.hash = '#login'; },
+    logout: async () => {
+      const pin = prompt('Удалить аккаунт и весь прогресс с этого телефона? Сначала сохраните резервную копию. Для подтверждения введите PIN:');
+      if (pin === null) return;
+      if (!(await checkPin(currentAccountId(), pin.trim()))) { toast('PIN неверный — аккаунт не удалён'); return; }
+      deleteAccount(currentAccountId());
+      location.hash = '#login';
+    },
   }, {
     name: (el) => { p.name = el.value.trim() || p.name; save(); },
     status: (el) => { p.status = el.value; save(); },
   }, { tab: 'profile', keepScroll: true });
+}
+
+// ---------------- export lessons ----------------
+const EX = { scope: 'week', week: 0, words: true, examples: true, grammar: true, notes: true, check: true, busy: false };
+export function exportScreen() {
+  const c = getContent();
+  const curWeek = Math.min(8, Math.ceil(currentDay() / 7));
+  if (!EX.week) EX.week = curWeek;
+  const weeks = EX.scope === 'week' ? [EX.week] : EX.scope === 'done' ? Array.from({ length: curWeek }, (_, i) => i + 1) : c.weeks.map((w) => w.n);
+  const opts = [['words', 'Слова и переводы', 'таблица на 6 языков'], ['examples', 'Примеры', 'разговорный и письменный стиль'], ['grammar', 'Грамматика', 'правило и примеры'], ['notes', 'Мои примеры', 'то, что вы писали в уроках'], ['check', 'Лист самопроверки', 'пустая таблица — вписать от руки']];
+  const html = `<div class="stack" style="max-width:640px;margin:0 auto">
+    ${header('Экспорт уроков', '#profile', '<span class="small muted">Распечатайте и повторяйте на бумаге</span>')}
+    <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['week', 'Неделя'], ['done', 'Пройденные'], ['all', 'Весь курс']].map(([k, l]) => `<button data-act="scope" data-v="${k}" class="${EX.scope === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${EX.scope === 'week' ? `<label class="field small">Неделя<select data-ch="week">${c.weeks.map((w) => `<option value="${w.n}" ${w.n === EX.week ? 'selected' : ''}>Неделя ${w.n}. ${esc(w.title)}</option>`).join('')}</select></label>` : `<span class="small muted">Недели: ${weeks.join(', ')}</span>`}
+    <div class="card" style="padding:4px 16px">${opts.map(([k, l, sub]) => `<label class="check" style="cursor:pointer"><input type="checkbox" data-ch="opt" data-k="${k}" ${EX[k] ? 'checked' : ''}><span class="grow"><span class="t" style="text-decoration:none;color:var(--ink)">${l}</span><div class="s">${sub}</div></span></label>`).join('')}</div>
+    <div class="btns"><button class="btn primary" data-act="docx" ${EX.busy ? 'disabled' : ''}>Word (.docx)</button><button class="btn" data-act="pdf" ${EX.busy ? 'disabled' : ''}>PDF / печать</button></div>
+    <span class="small muted" style="line-height:1.45">Word: файл откроется в Word, WPS или Google Документах — его можно отправить или распечатать. PDF: в окне печати выберите принтер или «Сохранить как PDF».</span>
+    <span class="small muted" style="line-height:1.45">С 3-й недели в таблице только русские слова и ваши собственные переводы — полные переводы придут с обновлением контента.</span>
+  </div>`;
+  const make = async (fmt) => {
+    EX.busy = true;
+    rerender();
+    try {
+      const { buildDoc, toDocx, toHtml } = await import('./export.js');
+      const blocks = buildDoc(weeks, EX);
+      const name = `LinguaCode-${weeks.length === 1 ? 'week' + weeks[0] : 'weeks-' + weeks[0] + '-' + weeks[weeks.length - 1]}`;
+      if (fmt === 'docx') await saveFile(`${name}.docx`, toDocx(blocks), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      else await printHtml(toHtml(blocks), name);
+    } catch (e) {
+      toast('Не удалось сделать файл: ' + (e.message || e));
+    }
+    EX.busy = false;
+    rerender();
+  };
+  screen('export', html, {
+    scope: (el) => { EX.scope = el.dataset.v; rerender(); },
+    week: (el) => { EX.week = Number(el.value); rerender(); },
+    opt: (el) => { EX[el.dataset.k] = el.checked; },
+    docx: () => make('docx'),
+    pdf: () => make('pdf'),
+  }, {}, { tab: 'profile', keepScroll: true });
 }

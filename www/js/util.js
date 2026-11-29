@@ -48,3 +48,54 @@ export function plugin(name) {
 }
 
 export const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+// ---- files ----
+function bytesToBase64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+// Saves a file: on the phone opens the share sheet (save to Files, Drive,
+// Telegram, print…); in a browser downloads it. data: string or Uint8Array.
+export async function saveFile(name, data, mime) {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const FS = plugin('Filesystem');
+  const Share = plugin('Share');
+  if (isNative() && FS && Share) {
+    const { uri } = await FS.writeFile({ path: name, data: bytesToBase64(bytes), directory: 'CACHE' });
+    try {
+      await Share.share({ title: name, files: [uri], dialogTitle: 'Сохранить или отправить' });
+    } catch (e) {
+      if (!/cancel/i.test(String(e && e.message))) throw e;
+    }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+// Lets the user pick a file and returns its text (or null if cancelled).
+export function pickTextFile(accept = '.json,application/json,text/plain') {
+  return new Promise((resolve) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept });
+    input.onchange = async () => resolve(input.files[0] ? await input.files[0].text() : null);
+    input.click();
+  });
+}
+// Prints an HTML document. On Android this opens the system print screen,
+// where "Save as PDF" makes a PDF file.
+export async function printHtml(html, name) {
+  const P = plugin('LcPrint');
+  if (isNative() && P) { await P.print({ html, name }); return; }
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.appendChild(f);
+  f.srcdoc = html;
+  await new Promise((r) => { f.onload = r; });
+  f.contentWindow.focus();
+  f.contentWindow.print();
+  setTimeout(() => f.remove(), 60000);
+}

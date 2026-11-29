@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "weeks": [
   {
    "n": 1,
@@ -24,7 +24,29 @@
        "arT": "as-salāmu ʿalaykum",
        "zh": "你好",
        "zhT": "nǐ hǎo",
-       "note": "араб. салам = мир; уз. и тур. salom/selam — то же слово"
+       "note": "араб. салам = мир; уз. и тур. salom/selam — то же слово",
+       "use": {
+        "c": {
+         "ru": "Привет! Как дела?",
+         "uz": "Salom! Qalaysan?",
+         "en": "Hi! How are you?",
+         "tr": "Merhaba! Nasılsın?",
+         "ar": "مرحبا! كيف حالك؟",
+         "arT": "marḥaban! kayfa ḥāluk?",
+         "zh": "你好！最近怎么样？",
+         "zhT": "Nǐ hǎo! Zuìjìn zěnmeyàng?"
+        },
+        "f": {
+         "ru": "Здравствуйте! Рад вас видеть.",
+         "uz": "Assalomu alaykum! Sizni ko'rganimdan xursandman.",
+         "en": "Hello! It is a pleasure to see you.",
+         "tr": "Merhaba! Sizi gördüğüme memnun oldum.",
+         "ar": "السلام عليكم! سعيد برؤيتك.",
+         "arT": "as-salāmu ʿalaykum! saʿīdun bi-ruʾyatik.",
+         "zh": "您好！很高兴见到您。",
+         "zhT": "Nín hǎo! Hěn gāoxìng jiàndào nín."
+        }
+       }
       },
       {
        "ru": "спасибо",
@@ -35,7 +57,29 @@
        "arT": "shukran",
        "zh": "谢谢",
        "zhT": "xièxie",
-       "note": "уз. rahmat — из араб. رحمة (милость)"
+       "note": "уз. rahmat — из араб. رحمة (милость)",
+       "use": {
+        "c": {
+         "ru": "Спасибо большое!",
+         "uz": "Katta rahmat!",
+         "en": "Thanks a lot!",
+         "tr": "Çok sağ ol!",
+         "ar": "شكرا جزيلا!",
+         "arT": "shukran jazīlan!",
+         "zh": "太谢谢了！",
+         "zhT": "Tài xièxie le!"
+        },
+        "f": {
+         "ru": "Благодарим вас за помощь.",
+         "uz": "Yordamingiz uchun rahmat.",
+         "en": "Thank you for your help.",
+         "tr": "Yardımınız için teşekkür ederiz.",
+         "ar": "شكرا لكم على المساعدة.",
+         "arT": "shukran lakum ʿalā l-musāʿada.",
+         "zh": "感谢您的帮助。",
+         "zhT": "Gǎnxiè nín de bāngzhù."
+        }
+       }
       },
       {
        "ru": "да",
@@ -46,7 +90,29 @@
        "arT": "naʿam",
        "zh": "是 / 对",
        "zhT": "shì / duì",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Да, конечно!",
+         "uz": "Ha, albatta!",
+         "en": "Yeah, sure!",
+         "tr": "Evet, tabii!",
+         "ar": "نعم، طبعا!",
+         "arT": "naʿam, ṭabʿan!",
+         "zh": "对，当然！",
+         "zhT": "Duì, dāngrán!"
+        },
+        "f": {
+         "ru": "Да, это верно.",
+         "uz": "Ha, bu to'g'ri.",
+         "en": "Yes, that is correct.",
+         "tr": "Evet, bu doğru.",
+         "ar": "نعم، هذا صحيح.",
+         "arT": "naʿam, hādhā ṣaḥīḥ.",
+         "zh": "是的，这是对的。",
+         "zhT": "Shì de, zhè shì duì de."
+        }
+       }
       },
       {
        "ru": "нет",
@@ -57,7 +123,29 @@
        "arT": "lā",
        "zh": "不",
        "zhT": "bù",
-       "note": "антоним: да"
+       "note": "антоним: да",
+       "use": {
+        "c": {
+         "ru": "Нет, спасибо.",
+         "uz": "Yo'q, rahmat.",
+         "en": "No, thanks.",
+         "tr": "Hayır, teşekkürler.",
+         "ar": "لا، شكرا.",
+         "arT": "lā, shukran.",
+         "zh": "不用了，谢谢。",
+         "zhT": "Bú yòng le, xièxie."
+        },
+        "f": {
+         "ru": "Нет, это не так.",
+         "uz": "Yo'q, bunday emas.",
+         "en": "No, that is not the case.",
+         "tr": "Hayır, öyle değil.",
+         "ar": "لا، ليس كذلك.",
+         "arT": "lā, laysa kadhālik.",
+         "zh": "不，不是这样的。",
+         "zhT": "Bù, bú shì zhèyàng de."
+        }
+       }
       },
       {
        "ru": "до свидания",
@@ -68,7 +156,29 @@
        "arT": "maʿa s-salāma",
        "zh": "再见",
        "zhT": "zàijiàn",
-       "note": "антоним: здравствуйте"
+       "note": "антоним: здравствуйте",
+       "use": {
+        "c": {
+         "ru": "Пока, до завтра!",
+         "uz": "Xayr, ertagacha!",
+         "en": "Bye, see you tomorrow!",
+         "tr": "Hoşça kal, yarın görüşürüz!",
+         "ar": "مع السلامة، إلى الغد!",
+         "arT": "maʿa s-salāma, ilā l-ghad!",
+         "zh": "再见，明天见！",
+         "zhT": "Zàijiàn, míngtiān jiàn!"
+        },
+        "f": {
+         "ru": "До свидания, всего доброго.",
+         "uz": "Xayr, sizga omad tilayman.",
+         "en": "Goodbye, all the best.",
+         "tr": "Hoşça kalın, iyi günler.",
+         "ar": "مع السلامة، في أمان الله.",
+         "arT": "maʿa s-salāma, fī amāni llāh.",
+         "zh": "再见，祝您一切顺利。",
+         "zhT": "Zàijiàn, zhù nín yíqiè shùnlì."
+        }
+       }
       }
      ],
      "review": [],
@@ -98,7 +208,29 @@
        "arT": "anā",
        "zh": "我",
        "zhT": "wǒ",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Я Али.",
+         "uz": "Men Aliman.",
+         "en": "I'm Ali.",
+         "tr": "Ben Ali'yim.",
+         "ar": "أنا علي.",
+         "arT": "anā ʿAlī.",
+         "zh": "我是阿里。",
+         "zhT": "Wǒ shì Ālǐ."
+        },
+        "f": {
+         "ru": "Я менеджер по производству.",
+         "uz": "Men ishlab chiqarish menejeriman.",
+         "en": "I am a production manager.",
+         "tr": "Ben üretim müdürüyüm.",
+         "ar": "أنا مدير الإنتاج.",
+         "arT": "anā mudīru l-intāj.",
+         "zh": "我是生产经理。",
+         "zhT": "Wǒ shì shēngchǎn jīnglǐ."
+        }
+       }
       },
       {
        "ru": "ты",
@@ -109,7 +241,29 @@
        "arT": "anta / anti",
        "zh": "你",
        "zhT": "nǐ",
-       "note": "араб.: anta — мужчине, anti — женщине"
+       "note": "араб.: anta — мужчине, anti — женщине",
+       "use": {
+        "c": {
+         "ru": "Ты откуда?",
+         "uz": "Sen qayerdansan?",
+         "en": "Where are you from?",
+         "tr": "Sen nerelisin?",
+         "ar": "من أين أنت؟",
+         "arT": "min ayna anta?",
+         "zh": "你是哪里人？",
+         "zhT": "Nǐ shì nǎlǐ rén?"
+        },
+        "f": {
+         "ru": "Вы говорите по-английски?",
+         "uz": "Siz inglizcha gapirasizmi?",
+         "en": "Do you speak English?",
+         "tr": "İngilizce konuşuyor musunuz?",
+         "ar": "هل تتكلم الإنجليزية؟",
+         "arT": "hal tatakallamu l-injilīziyya?",
+         "zh": "您会说英语吗？",
+         "zhT": "Nín huì shuō Yīngyǔ ma?"
+        }
+       }
       },
       {
        "ru": "он / она",
@@ -120,7 +274,29 @@
        "arT": "huwa / hiya",
        "zh": "他 / 她",
        "zhT": "tā",
-       "note": "в узб., тур. и кит. (на слух) род не различается"
+       "note": "в узб., тур. и кит. (на слух) род не различается",
+       "use": {
+        "c": {
+         "ru": "Она моя сестра.",
+         "uz": "U mening singlim.",
+         "en": "She's my sister.",
+         "tr": "O benim kız kardeşim.",
+         "ar": "هي أختي.",
+         "arT": "hiya ukhtī.",
+         "zh": "她是我妹妹。",
+         "zhT": "Tā shì wǒ mèimei."
+        },
+        "f": {
+         "ru": "Он работает в нашей компании.",
+         "uz": "U bizning kompaniyamizda ishlaydi.",
+         "en": "He works at our company.",
+         "tr": "O bizim şirketimizde çalışıyor.",
+         "ar": "هو يعمل في شركتنا.",
+         "arT": "huwa yaʿmalu fī sharikatinā.",
+         "zh": "他在我们公司工作。",
+         "zhT": "Tā zài wǒmen gōngsī gōngzuò."
+        }
+       }
       },
       {
        "ru": "мы",
@@ -131,7 +307,29 @@
        "arT": "naḥnu",
        "zh": "我们",
        "zhT": "wǒmen",
-       "note": "кит. 们 — показатель множественности"
+       "note": "кит. 们 — показатель множественности",
+       "use": {
+        "c": {
+         "ru": "Мы дома.",
+         "uz": "Biz uydamiz.",
+         "en": "We're at home.",
+         "tr": "Biz evdeyiz.",
+         "ar": "نحن في البيت.",
+         "arT": "naḥnu fī l-bayt.",
+         "zh": "我们在家。",
+         "zhT": "Wǒmen zài jiā."
+        },
+        "f": {
+         "ru": "Мы рады сотрудничеству.",
+         "uz": "Biz hamkorlikdan xursandmiz.",
+         "en": "We are glad to cooperate.",
+         "tr": "İş birliğinden memnunuz.",
+         "ar": "نحن سعداء بالتعاون.",
+         "arT": "naḥnu suʿadāʾu bi-t-taʿāwun.",
+         "zh": "我们很高兴合作。",
+         "zhT": "Wǒmen hěn gāoxìng hézuò."
+        }
+       }
       },
       {
        "ru": "они",
@@ -142,7 +340,29 @@
        "arT": "hum",
        "zh": "他们",
        "zhT": "tāmen",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Они мои друзья.",
+         "uz": "Ular mening do'stlarim.",
+         "en": "They're my friends.",
+         "tr": "Onlar benim arkadaşlarım.",
+         "ar": "هم أصدقائي.",
+         "arT": "hum aṣdiqāʾī.",
+         "zh": "他们是我的朋友。",
+         "zhT": "Tāmen shì wǒ de péngyou."
+        },
+        "f": {
+         "ru": "Они прибудут завтра.",
+         "uz": "Ular ertaga yetib kelishadi.",
+         "en": "They will arrive tomorrow.",
+         "tr": "Onlar yarın gelecekler.",
+         "ar": "هم سيصلون غدا.",
+         "arT": "hum sa-yaṣilūna ghadan.",
+         "zh": "他们明天到达。",
+         "zhT": "Tāmen míngtiān dàodá."
+        }
+       }
       }
      ],
      "review": [
@@ -177,7 +397,29 @@
        "arT": "wāḥid",
        "zh": "一",
        "zhT": "yī",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Один кофе, пожалуйста.",
+         "uz": "Bitta kofe, iltimos.",
+         "en": "One coffee, please.",
+         "tr": "Bir kahve, lütfen.",
+         "ar": "قهوة واحدة من فضلك.",
+         "arT": "qahwa wāḥida min faḍlik.",
+         "zh": "一杯咖啡，谢谢。",
+         "zhT": "Yì bēi kāfēi, xièxie."
+        },
+        "f": {
+         "ru": "У нас один склад.",
+         "uz": "Bizda bitta ombor bor.",
+         "en": "We have one warehouse.",
+         "tr": "Bir depomuz var.",
+         "ar": "لدينا مستودع واحد.",
+         "arT": "ladaynā mustawdaʿ wāḥid.",
+         "zh": "我们有一个仓库。",
+         "zhT": "Wǒmen yǒu yí ge cāngkù."
+        }
+       }
       },
       {
        "ru": "два",
@@ -188,7 +430,29 @@
        "arT": "ithnān",
        "zh": "二",
        "zhT": "èr",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Два чая!",
+         "uz": "Ikkita choy!",
+         "en": "Two teas!",
+         "tr": "İki çay!",
+         "ar": "كوبان من الشاي!",
+         "arT": "kūbāni mina sh-shāy!",
+         "zh": "两杯茶！",
+         "zhT": "Liǎng bēi chá!"
+        },
+        "f": {
+         "ru": "Встреча длится два часа.",
+         "uz": "Uchrashuv ikki soat davom etadi.",
+         "en": "The meeting lasts two hours.",
+         "tr": "Toplantı iki saat sürüyor.",
+         "ar": "يستمر الاجتماع ساعتين.",
+         "arT": "yastamirru l-ijtimāʿu sāʿatayn.",
+         "zh": "会议持续两个小时。",
+         "zhT": "Huìyì chíxù liǎng ge xiǎoshí."
+        }
+       }
       },
       {
        "ru": "три",
@@ -199,7 +463,29 @@
        "arT": "thalātha",
        "zh": "三",
        "zhT": "sān",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "У меня три брата.",
+         "uz": "Mening uchta akam bor.",
+         "en": "I've got three brothers.",
+         "tr": "Üç kardeşim var.",
+         "ar": "عندي ثلاثة إخوة.",
+         "arT": "ʿindī thalāthatu ikhwa.",
+         "zh": "我有三个兄弟。",
+         "zhT": "Wǒ yǒu sān ge xiōngdì."
+        },
+        "f": {
+         "ru": "Доставка занимает три дня.",
+         "uz": "Yetkazib berish uch kun davom etadi.",
+         "en": "Delivery takes three days.",
+         "tr": "Teslimat üç gün sürer.",
+         "ar": "يستغرق التوصيل ثلاثة أيام.",
+         "arT": "yastaghriqu t-tawṣīlu thalāthata ayyām.",
+         "zh": "送货需要三天。",
+         "zhT": "Sònghuò xūyào sān tiān."
+        }
+       }
       },
       {
        "ru": "четыре",
@@ -210,7 +496,29 @@
        "arT": "arbaʿa",
        "zh": "四",
        "zhT": "sì",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Нас четверо.",
+         "uz": "Biz to'rt kishimiz.",
+         "en": "There are four of us.",
+         "tr": "Dört kişiyiz.",
+         "ar": "نحن أربعة.",
+         "arT": "naḥnu arbaʿa.",
+         "zh": "我们有四个人。",
+         "zhT": "Wǒmen yǒu sì ge rén."
+        },
+        "f": {
+         "ru": "Встреча в четыре часа.",
+         "uz": "Uchrashuv soat to'rtda.",
+         "en": "The meeting is at four o'clock.",
+         "tr": "Toplantı saat dörtte.",
+         "ar": "الاجتماع في الساعة الرابعة.",
+         "arT": "al-ijtimāʿu fī s-sāʿati r-rābiʿa.",
+         "zh": "会议在四点。",
+         "zhT": "Huìyì zài sì diǎn."
+        }
+       }
       },
       {
        "ru": "пять",
@@ -221,7 +529,29 @@
        "arT": "khamsa",
        "zh": "五",
        "zhT": "wǔ",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Дай пять минут.",
+         "uz": "Besh daqiqa ber.",
+         "en": "Give me five minutes.",
+         "tr": "Bana beş dakika ver.",
+         "ar": "أعطني خمس دقائق.",
+         "arT": "aʿṭinī khamsa daqāʾiq.",
+         "zh": "给我五分钟。",
+         "zhT": "Gěi wǒ wǔ fēnzhōng."
+        },
+        "f": {
+         "ru": "Мы работаем пять дней в неделю.",
+         "uz": "Biz haftada besh kun ishlaymiz.",
+         "en": "We work five days a week.",
+         "tr": "Haftada beş gün çalışıyoruz.",
+         "ar": "نعمل خمسة أيام في الأسبوع.",
+         "arT": "naʿmalu khamsata ayyāmin fī l-usbūʿ.",
+         "zh": "我们每周工作五天。",
+         "zhT": "Wǒmen měi zhōu gōngzuò wǔ tiān."
+        }
+       }
       }
      ],
      "review": [
@@ -246,7 +576,29 @@
        "arT": "sitta",
        "zh": "六",
        "zhT": "liù",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Встаю в шесть.",
+         "uz": "Oltida turaman.",
+         "en": "I get up at six.",
+         "tr": "Altıda kalkarım.",
+         "ar": "أستيقظ في السادسة.",
+         "arT": "astayqiẓu fī s-sādisa.",
+         "zh": "我六点起床。",
+         "zhT": "Wǒ liù diǎn qǐchuáng."
+        },
+        "f": {
+         "ru": "Срок поставки — шесть недель.",
+         "uz": "Yetkazib berish muddati — olti hafta.",
+         "en": "The delivery time is six weeks.",
+         "tr": "Teslim süresi altı haftadır.",
+         "ar": "مدة التسليم ستة أسابيع.",
+         "arT": "muddatu t-taslīmi sittatu asābīʿ.",
+         "zh": "交货期是六周。",
+         "zhT": "Jiāohuò qī shì liù zhōu."
+        }
+       }
       },
       {
        "ru": "семь",
@@ -257,7 +609,29 @@
        "arT": "sabʿa",
        "zh": "七",
        "zhT": "qī",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "В неделе семь дней.",
+         "uz": "Haftada yetti kun bor.",
+         "en": "There are seven days in a week.",
+         "tr": "Haftada yedi gün var.",
+         "ar": "في الأسبوع سبعة أيام.",
+         "arT": "fī l-usbūʿi sabʿatu ayyām.",
+         "zh": "一个星期有七天。",
+         "zhT": "Yí ge xīngqī yǒu qī tiān."
+        },
+        "f": {
+         "ru": "Заказ отправлен семь дней назад.",
+         "uz": "Buyurtma yetti kun oldin jo'natilgan.",
+         "en": "The order was sent seven days ago.",
+         "tr": "Sipariş yedi gün önce gönderildi.",
+         "ar": "أُرسل الطلب قبل سبعة أيام.",
+         "arT": "ursila ṭ-ṭalabu qabla sabʿati ayyām.",
+         "zh": "订单七天前已发出。",
+         "zhT": "Dìngdān qī tiān qián yǐ fāchū."
+        }
+       }
       },
       {
        "ru": "восемь",
@@ -268,7 +642,29 @@
        "arT": "thamāniya",
        "zh": "八",
        "zhT": "bā",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Работаю до восьми.",
+         "uz": "Sakkizgacha ishlayman.",
+         "en": "I work till eight.",
+         "tr": "Sekize kadar çalışıyorum.",
+         "ar": "أعمل حتى الثامنة.",
+         "arT": "aʿmalu ḥattā th-thāmina.",
+         "zh": "我工作到八点。",
+         "zhT": "Wǒ gōngzuò dào bā diǎn."
+        },
+        "f": {
+         "ru": "Рабочий день — восемь часов.",
+         "uz": "Ish kuni sakkiz soat.",
+         "en": "The working day is eight hours.",
+         "tr": "İş günü sekiz saattir.",
+         "ar": "يوم العمل ثماني ساعات.",
+         "arT": "yawmu l-ʿamali thamānī sāʿāt.",
+         "zh": "工作日是八个小时。",
+         "zhT": "Gōngzuòrì shì bā ge xiǎoshí."
+        }
+       }
       },
       {
        "ru": "девять",
@@ -279,7 +675,29 @@
        "arT": "tisʿa",
        "zh": "九",
        "zhT": "jiǔ",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Позвони в девять.",
+         "uz": "Soat to'qqizda qo'ng'iroq qil.",
+         "en": "Call me at nine.",
+         "tr": "Dokuzda ara.",
+         "ar": "اتصل بي في التاسعة.",
+         "arT": "ittaṣil bī fī t-tāsiʿa.",
+         "zh": "九点给我打电话。",
+         "zhT": "Jiǔ diǎn gěi wǒ dǎ diànhuà."
+        },
+        "f": {
+         "ru": "Офис открывается в девять утра.",
+         "uz": "Ofis ertalab soat to'qqizda ochiladi.",
+         "en": "The office opens at nine a.m.",
+         "tr": "Ofis sabah dokuzda açılır.",
+         "ar": "يفتح المكتب في التاسعة صباحا.",
+         "arT": "yaftaḥu l-maktabu fī t-tāsiʿati ṣabāḥan.",
+         "zh": "办公室早上九点开门。",
+         "zhT": "Bàngōngshì zǎoshang jiǔ diǎn kāimén."
+        }
+       }
       },
       {
        "ru": "десять",
@@ -290,7 +708,29 @@
        "arT": "ʿashara",
        "zh": "十",
        "zhT": "shí",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Ещё десять минут!",
+         "uz": "Yana o'n daqiqa!",
+         "en": "Ten more minutes!",
+         "tr": "On dakika daha!",
+         "ar": "عشر دقائق أخرى!",
+         "arT": "ʿashru daqāʾiqa ukhrā!",
+         "zh": "再等十分钟！",
+         "zhT": "Zài děng shí fēnzhōng!"
+        },
+        "f": {
+         "ru": "Мы отгрузили десять тонн.",
+         "uz": "Biz o'n tonna jo'natdik.",
+         "en": "We have shipped ten tonnes.",
+         "tr": "On ton sevk ettik.",
+         "ar": "شحنّا عشرة أطنان.",
+         "arT": "shaḥannā ʿasharata aṭnān.",
+         "zh": "我们已经发了十吨货。",
+         "zhT": "Wǒmen yǐjīng fā le shí dūn huò."
+        }
+       }
       }
      ],
      "review": [
@@ -316,7 +756,29 @@
        "arT": "insān",
        "zh": "人",
        "zhT": "rén",
-       "note": "inson / insan — из араб. إنسان"
+       "note": "inson / insan — из араб. إنسان",
+       "use": {
+        "c": {
+         "ru": "Он хороший человек.",
+         "uz": "U yaxshi odam.",
+         "en": "He's a good guy.",
+         "tr": "O iyi bir insan.",
+         "ar": "هو إنسان طيب.",
+         "arT": "huwa insānun ṭayyib.",
+         "zh": "他是个好人。",
+         "zhT": "Tā shì ge hǎo rén."
+        },
+        "f": {
+         "ru": "В команде двадцать человек.",
+         "uz": "Jamoada yigirma kishi bor.",
+         "en": "There are twenty people on the team.",
+         "tr": "Ekipte yirmi kişi var.",
+         "ar": "في الفريق عشرون شخصا.",
+         "arT": "fī l-farīqi ʿishrūna shakhṣan.",
+         "zh": "团队有二十个人。",
+         "zhT": "Tuánduì yǒu èrshí ge rén."
+        }
+       }
       },
       {
        "ru": "мужчина",
@@ -327,7 +789,29 @@
        "arT": "rajul",
        "zh": "男人",
        "zhT": "nánrén",
-       "note": "антоним: женщина"
+       "note": "антоним: женщина",
+       "use": {
+        "c": {
+         "ru": "Этот мужчина — мой сосед.",
+         "uz": "Bu erkak — qo'shnim.",
+         "en": "That guy is my neighbour.",
+         "tr": "Bu adam komşum.",
+         "ar": "هذا الرجل جاري.",
+         "arT": "hādhā r-rajulu jārī.",
+         "zh": "这个男人是我的邻居。",
+         "zhT": "Zhège nánrén shì wǒ de línjū."
+        },
+        "f": {
+         "ru": "Уважаемые дамы и господа!",
+         "uz": "Hurmatli xonimlar va janoblar!",
+         "en": "Ladies and gentlemen!",
+         "tr": "Sayın bayanlar ve baylar!",
+         "ar": "سيداتي وسادتي!",
+         "arT": "sayyidātī wa sādatī!",
+         "zh": "女士们，先生们！",
+         "zhT": "Nǚshìmen, xiānshengmen!"
+        }
+       }
       },
       {
        "ru": "женщина",
@@ -338,7 +822,29 @@
        "arT": "imraʾa",
        "zh": "女人",
        "zhT": "nǚrén",
-       "note": "антоним: мужчина"
+       "note": "антоним: мужчина",
+       "use": {
+        "c": {
+         "ru": "Эта женщина — врач.",
+         "uz": "Bu ayol shifokor.",
+         "en": "That woman is a doctor.",
+         "tr": "Bu kadın doktor.",
+         "ar": "هذه المرأة طبيبة.",
+         "arT": "hādhihi l-marʾatu ṭabība.",
+         "zh": "这个女人是医生。",
+         "zhT": "Zhège nǚrén shì yīshēng."
+        },
+        "f": {
+         "ru": "Компанией руководит женщина.",
+         "uz": "Kompaniyani ayol kishi boshqaradi.",
+         "en": "The company is run by a woman.",
+         "tr": "Şirketi bir kadın yönetiyor.",
+         "ar": "تدير الشركةَ امرأةٌ.",
+         "arT": "tudīru sh-sharikata mraʾa.",
+         "zh": "公司由一位女士管理。",
+         "zhT": "Gōngsī yóu yí wèi nǚshì guǎnlǐ."
+        }
+       }
       },
       {
        "ru": "друг",
@@ -349,7 +855,29 @@
        "arT": "ṣadīq",
        "zh": "朋友",
        "zhT": "péngyou",
-       "note": "синонимы: тур. arkadaş = dost"
+       "note": "синонимы: тур. arkadaş = dost",
+       "use": {
+        "c": {
+         "ru": "Это мой лучший друг.",
+         "uz": "Bu mening eng yaqin do'stim.",
+         "en": "This is my best friend.",
+         "tr": "Bu benim en iyi arkadaşım.",
+         "ar": "هذا أعز أصدقائي.",
+         "arT": "hādhā aʿazzu aṣdiqāʾī.",
+         "zh": "这是我最好的朋友。",
+         "zhT": "Zhè shì wǒ zuì hǎo de péngyou."
+        },
+        "f": {
+         "ru": "Мы надёжные партнёры и друзья.",
+         "uz": "Biz ishonchli hamkorlar va do'stlarmiz.",
+         "en": "We are reliable partners and friends.",
+         "tr": "Biz güvenilir ortaklar ve dostlarız.",
+         "ar": "نحن شركاء وأصدقاء موثوقون.",
+         "arT": "naḥnu shurakāʾu wa aṣdiqāʾu mawthūqūn.",
+         "zh": "我们是可靠的伙伴和朋友。",
+         "zhT": "Wǒmen shì kěkào de huǒbàn hé péngyou."
+        }
+       }
       },
       {
        "ru": "имя",
@@ -360,7 +888,29 @@
        "arT": "ism",
        "zh": "名字",
        "zhT": "míngzi",
-       "note": "ism / isim — из араб. اسم"
+       "note": "ism / isim — из араб. اسم",
+       "use": {
+        "c": {
+         "ru": "Как тебя зовут?",
+         "uz": "Isming nima?",
+         "en": "What's your name?",
+         "tr": "Adın ne?",
+         "ar": "ما اسمك؟",
+         "arT": "mā smuk?",
+         "zh": "你叫什么名字？",
+         "zhT": "Nǐ jiào shénme míngzi?"
+        },
+        "f": {
+         "ru": "Укажите ваше имя и фамилию.",
+         "uz": "Ism va familiyangizni ko'rsating.",
+         "en": "Please state your first and last name.",
+         "tr": "Lütfen adınızı ve soyadınızı yazın.",
+         "ar": "يرجى كتابة الاسم واسم العائلة.",
+         "arT": "yurjā kitābatu l-ismi wa smi l-ʿāʾila.",
+         "zh": "请写上您的姓名。",
+         "zhT": "Qǐng xiěshang nín de xìngmíng."
+        }
+       }
       }
      ],
      "review": [
@@ -406,7 +956,29 @@
        "arT": "ʿarafa / yaʿrifu",
        "zh": "知道",
        "zhT": "zhīdào",
-       "note": "уз. bilmoq = тур. bilmek — одно тюркское слово"
+       "note": "уз. bilmoq = тур. bilmek — одно тюркское слово",
+       "use": {
+        "c": {
+         "ru": "Не знаю.",
+         "uz": "Bilmayman.",
+         "en": "I don't know.",
+         "tr": "Bilmiyorum.",
+         "ar": "لا أعرف.",
+         "arT": "lā aʿrif.",
+         "zh": "我不知道。",
+         "zhT": "Wǒ bù zhīdào."
+        },
+        "f": {
+         "ru": "Сообщите, пожалуйста, если знаете цену.",
+         "uz": "Narxni bilsangiz, iltimos, xabar bering.",
+         "en": "Please let us know if you know the price.",
+         "tr": "Fiyatı biliyorsanız lütfen bildirin.",
+         "ar": "أخبرونا من فضلكم إذا كنتم تعرفون السعر.",
+         "arT": "akhbirūnā min faḍlikum idhā kuntum taʿrifūna s-siʿr.",
+         "zh": "如果您知道价格，请告诉我们。",
+         "zhT": "Rúguǒ nín zhīdào jiàgé, qǐng gàosu wǒmen."
+        }
+       }
       },
       {
        "ru": "хотеть",
@@ -417,7 +989,29 @@
        "arT": "arāda / yurīdu",
        "zh": "想 / 要",
        "zhT": "xiǎng / yào",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Хочу чай.",
+         "uz": "Choy xohlayman.",
+         "en": "I want some tea.",
+         "tr": "Çay istiyorum.",
+         "ar": "أريد شايا.",
+         "arT": "urīdu shāyan.",
+         "zh": "我想喝茶。",
+         "zhT": "Wǒ xiǎng hē chá."
+        },
+        "f": {
+         "ru": "Мы хотели бы заказать ягоды.",
+         "uz": "Biz rezavor mevalarga buyurtma bermoqchimiz.",
+         "en": "We would like to order berries.",
+         "tr": "Orman meyvesi sipariş etmek istiyoruz.",
+         "ar": "نودّ أن نطلب التوت.",
+         "arT": "nawaddu an naṭluba t-tūt.",
+         "zh": "我们想订购浆果。",
+         "zhT": "Wǒmen xiǎng dìnggòu jiāngguǒ."
+        }
+       }
       },
       {
        "ru": "говорить",
@@ -428,7 +1022,29 @@
        "arT": "takallama / yatakallamu",
        "zh": "说",
        "zhT": "shuō",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Говори медленнее!",
+         "uz": "Sekinroq gapir!",
+         "en": "Speak slower!",
+         "tr": "Daha yavaş konuş!",
+         "ar": "تكلّم ببطء!",
+         "arT": "takallam bi-buṭʾ!",
+         "zh": "说慢一点！",
+         "zhT": "Shuō màn yìdiǎn!"
+        },
+        "f": {
+         "ru": "Говорите, пожалуйста, медленнее.",
+         "uz": "Iltimos, sekinroq gapiring.",
+         "en": "Could you please speak more slowly?",
+         "tr": "Lütfen daha yavaş konuşur musunuz?",
+         "ar": "من فضلك، تكلّم ببطء.",
+         "arT": "min faḍlik, takallam bi-buṭʾ.",
+         "zh": "请您说慢一点。",
+         "zhT": "Qǐng nín shuō màn yìdiǎn."
+        }
+       }
       },
       {
        "ru": "понимать",
@@ -439,7 +1055,29 @@
        "arT": "fahima / yafhamu",
        "zh": "懂 / 明白",
        "zhT": "dǒng / míngbai",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Понял!",
+         "uz": "Tushundim!",
+         "en": "Got it!",
+         "tr": "Anladım!",
+         "ar": "فهمت!",
+         "arT": "fahimt!",
+         "zh": "明白了！",
+         "zhT": "Míngbai le!"
+        },
+        "f": {
+         "ru": "Я не совсем понимаю условия.",
+         "uz": "Shartlarni to'liq tushunmayapman.",
+         "en": "I do not fully understand the terms.",
+         "tr": "Şartları tam olarak anlamıyorum.",
+         "ar": "لا أفهم الشروط تماما.",
+         "arT": "lā afhamu sh-shurūṭa tamāman.",
+         "zh": "我不太明白这些条件。",
+         "zhT": "Wǒ bú tài míngbai zhèxiē tiáojiàn."
+        }
+       }
       },
       {
        "ru": "у меня есть",
@@ -450,7 +1088,29 @@
        "arT": "ʿindī",
        "zh": "我有",
        "zhT": "wǒ yǒu",
-       "note": "тур. var / уз. bor — «есть»"
+       "note": "тур. var / уз. bor — «есть»",
+       "use": {
+        "c": {
+         "ru": "У меня есть машина.",
+         "uz": "Mening mashinam bor.",
+         "en": "I've got a car.",
+         "tr": "Arabam var.",
+         "ar": "عندي سيارة.",
+         "arT": "ʿindī sayyāra.",
+         "zh": "我有车。",
+         "zhT": "Wǒ yǒu chē."
+        },
+        "f": {
+         "ru": "У нашей компании есть склад в Бишкеке.",
+         "uz": "Kompaniyamizning Bishkekda ombori bor.",
+         "en": "Our company has a warehouse in Bishkek.",
+         "tr": "Şirketimizin Bişkek'te bir deposu var.",
+         "ar": "لدى شركتنا مستودع في بيشكيك.",
+         "arT": "ladā sharikatinā mustawdaʿun fī Bīshkīk.",
+         "zh": "我们公司在比什凯克有仓库。",
+         "zhT": "Wǒmen gōngsī zài Bǐshíkǎikè yǒu cāngkù."
+        }
+       }
       }
      ],
      "review": [
@@ -490,7 +1150,89 @@
     "У меня есть два друга.",
     "Я знаю, ты понимаешь.",
     "Мы хотим говорить."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "am — с I, is — с he / she / it, are — с you / we / they. В разговоре сокращают: I'm, he's, they're; в письме — полная форма: I am, he is.",
+     "ex": [
+      {
+       "t": "I am a manager.",
+       "tr": "",
+       "ru": "Я менеджер."
+      },
+      {
+       "t": "She's my sister.",
+       "tr": "",
+       "ru": "Она моя сестра."
+      },
+      {
+       "t": "We are not ready.",
+       "tr": "",
+       "ru": "Мы не готовы."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Гласные в аффиксах подстраиваются под корень (сингармонизм). «Я есть» — -(y)ım / -im / -um / -üm: öğretmenim, doktorum. «Ты есть» — -sın / -sin.",
+     "ex": [
+      {
+       "t": "Ben öğretmenim.",
+       "tr": "",
+       "ru": "Я учитель."
+      },
+      {
+       "t": "Sen doktorsun.",
+       "tr": "",
+       "ru": "Ты врач."
+      },
+      {
+       "t": "Biz hazırız.",
+       "tr": "",
+       "ru": "Мы готовы."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Пишут справа налево, буквы соединяются и меняют форму. Короткие гласные — огласовки, в обычных текстах их не пишут. Глагола «быть» в настоящем нет: «я учитель» = أنا معلّم.",
+     "ex": [
+      {
+       "t": "أنا طالب.",
+       "tr": "anā ṭālib.",
+       "ru": "Я студент."
+      },
+      {
+       "t": "هو مهندس.",
+       "tr": "huwa muhandis.",
+       "ru": "Он инженер."
+      },
+      {
+       "t": "البيت كبير.",
+       "tr": "al-baytu kabīr.",
+       "ru": "Дом большой."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "Тон меняет смысл: mā мать, má конопля, mǎ лошадь, mà ругать. Два 3-х тона подряд: первый читается как 2-й (nǐ hǎo → ní hǎo). 不 перед 4-м тоном читается bú.",
+     "ex": [
+      {
+       "t": "妈妈骂马吗？",
+       "tr": "Māma mà mǎ ma?",
+       "ru": "Мама ругает лошадь?"
+      },
+      {
+       "t": "我很好。",
+       "tr": "Wǒ hěn hǎo.",
+       "ru": "У меня всё хорошо."
+      },
+      {
+       "t": "不是。",
+       "tr": "Bú shì.",
+       "ru": "Нет, не так."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 2,
@@ -515,7 +1257,29 @@
        "arT": "ʿāʾila",
        "zh": "家庭",
        "zhT": "jiātíng",
-       "note": "уз. oila и тур. aile — из араб. عائلة"
+       "note": "уз. oila и тур. aile — из араб. عائلة",
+       "use": {
+        "c": {
+         "ru": "Как семья?",
+         "uz": "Oilang qalay?",
+         "en": "How's your family?",
+         "tr": "Ailen nasıl?",
+         "ar": "كيف العائلة؟",
+         "arT": "kayfa l-ʿāʾila?",
+         "zh": "家里人好吗？",
+         "zhT": "Jiālǐ rén hǎo ma?"
+        },
+        "f": {
+         "ru": "Это семейная компания.",
+         "uz": "Bu oilaviy kompaniya.",
+         "en": "This is a family business.",
+         "tr": "Bu bir aile şirketi.",
+         "ar": "هذه شركة عائلية.",
+         "arT": "hādhihi sharikatun ʿāʾiliyya.",
+         "zh": "这是一家家族企业。",
+         "zhT": "Zhè shì yì jiā jiāzú qǐyè."
+        }
+       }
       },
       {
        "ru": "мать",
@@ -526,7 +1290,29 @@
        "arT": "umm",
        "zh": "母亲",
        "zhT": "mǔqīn",
-       "note": "разговорно: 妈妈 māma"
+       "note": "разговорно: 妈妈 māma",
+       "use": {
+        "c": {
+         "ru": "Мама дома.",
+         "uz": "Oyim uyda.",
+         "en": "Mom's at home.",
+         "tr": "Annem evde.",
+         "ar": "ماما في البيت.",
+         "arT": "māmā fī l-bayt.",
+         "zh": "妈妈在家。",
+         "zhT": "Māma zài jiā."
+        },
+        "f": {
+         "ru": "Моя мать — учитель.",
+         "uz": "Onam o'qituvchi.",
+         "en": "My mother is a teacher.",
+         "tr": "Annem öğretmendir.",
+         "ar": "أمي معلّمة.",
+         "arT": "ummī muʿallima.",
+         "zh": "我母亲是老师。",
+         "zhT": "Wǒ mǔqīn shì lǎoshī."
+        }
+       }
       },
       {
        "ru": "отец",
@@ -537,7 +1323,29 @@
        "arT": "ab",
        "zh": "父亲",
        "zhT": "fùqīn",
-       "note": "разговорно: 爸爸 bàba"
+       "note": "разговорно: 爸爸 bàba",
+       "use": {
+        "c": {
+         "ru": "Папа на работе.",
+         "uz": "Dadam ishda.",
+         "en": "Dad's at work.",
+         "tr": "Babam işte.",
+         "ar": "بابا في العمل.",
+         "arT": "bābā fī l-ʿamal.",
+         "zh": "爸爸在上班。",
+         "zhT": "Bàba zài shàngbān."
+        },
+        "f": {
+         "ru": "Мой отец работает инженером.",
+         "uz": "Otam muhandis bo'lib ishlaydi.",
+         "en": "My father works as an engineer.",
+         "tr": "Babam mühendis olarak çalışıyor.",
+         "ar": "أبي يعمل مهندسا.",
+         "arT": "abī yaʿmalu muhandisan.",
+         "zh": "我父亲是工程师。",
+         "zhT": "Wǒ fùqīn shì gōngchéngshī."
+        }
+       }
       },
       {
        "ru": "брат",
@@ -548,7 +1356,29 @@
        "arT": "akh",
        "zh": "哥哥 / 弟弟",
        "zhT": "gēge / dìdi",
-       "note": "в узб., тур. и кит. старший и младший — разные слова"
+       "note": "в узб., тур. и кит. старший и младший — разные слова",
+       "use": {
+        "c": {
+         "ru": "Мой младший брат учится.",
+         "uz": "Ukam o'qiydi.",
+         "en": "My little brother is at school.",
+         "tr": "Erkek kardeşim okuyor.",
+         "ar": "أخي الصغير يدرس.",
+         "arT": "akhī ṣ-ṣaghīru yadrus.",
+         "zh": "我弟弟在上学。",
+         "zhT": "Wǒ dìdi zài shàngxué."
+        },
+        "f": {
+         "ru": "Мой старший брат работает в банке.",
+         "uz": "Akam bankda ishlaydi.",
+         "en": "My elder brother works at a bank.",
+         "tr": "Ağabeyim bankada çalışıyor.",
+         "ar": "أخي الأكبر يعمل في البنك.",
+         "arT": "akhī l-akbaru yaʿmalu fī l-bank.",
+         "zh": "我哥哥在银行工作。",
+         "zhT": "Wǒ gēge zài yínháng gōngzuò."
+        }
+       }
       },
       {
        "ru": "сестра",
@@ -559,7 +1389,29 @@
        "arT": "ukht",
        "zh": "姐姐 / 妹妹",
        "zhT": "jiějie / mèimei",
-       "note": "антоним по роду: брат"
+       "note": "антоним по роду: брат",
+       "use": {
+        "c": {
+         "ru": "Сестра звонит.",
+         "uz": "Opam qo'ng'iroq qilyapti.",
+         "en": "My sis is calling.",
+         "tr": "Ablam arıyor.",
+         "ar": "أختي تتصل.",
+         "arT": "ukhtī tattaṣil.",
+         "zh": "姐姐打电话来了。",
+         "zhT": "Jiějie dǎ diànhuà lái le."
+        },
+        "f": {
+         "ru": "Моя сестра живёт в Ташкенте.",
+         "uz": "Opam Toshkentda yashaydi.",
+         "en": "My sister lives in Tashkent.",
+         "tr": "Ablam Taşkent'te yaşıyor.",
+         "ar": "أختي تسكن في طشقند.",
+         "arT": "ukhtī taskunu fī Ṭashqand.",
+         "zh": "我姐姐住在塔什干。",
+         "zhT": "Wǒ jiějie zhù zài Tǎshígān."
+        }
+       }
       }
      ],
      "review": [
@@ -595,7 +1447,29 @@
        "arT": "ibn",
        "zh": "儿子",
        "zhT": "érzi",
-       "note": "тур. oğlum — мой сын; араб. мн. ч. أبناء abnāʾ"
+       "note": "тур. oğlum — мой сын; араб. мн. ч. أبناء abnāʾ",
+       "use": {
+        "c": {
+         "ru": "Сын, иди сюда!",
+         "uz": "O'g'lim, bu yoqqa kel!",
+         "en": "Son, come here!",
+         "tr": "Oğlum, buraya gel!",
+         "ar": "يا ابني، تعال هنا!",
+         "arT": "yā bnī, taʿāla hunā!",
+         "zh": "儿子，过来！",
+         "zhT": "Érzi, guòlái!"
+        },
+        "f": {
+         "ru": "Наш сын учится в университете.",
+         "uz": "O'g'limiz universitetda o'qiydi.",
+         "en": "Our son studies at university.",
+         "tr": "Oğlumuz üniversitede okuyor.",
+         "ar": "ابننا يدرس في الجامعة.",
+         "arT": "ibnunā yadrusu fī l-jāmiʿa.",
+         "zh": "我们的儿子在上大学。",
+         "zhT": "Wǒmen de érzi zài shàng dàxué."
+        }
+       }
       },
       {
        "ru": "дочь",
@@ -606,7 +1480,29 @@
        "arT": "bint",
        "zh": "女儿",
        "zhT": "nǚ'ér",
-       "note": "антоним по роду: сын"
+       "note": "антоним по роду: сын",
+       "use": {
+        "c": {
+         "ru": "Дочка рисует.",
+         "uz": "Qizim rasm chizyapti.",
+         "en": "My daughter is drawing.",
+         "tr": "Kızım resim yapıyor.",
+         "ar": "ابنتي ترسم.",
+         "arT": "ibnatī tarsum.",
+         "zh": "女儿在画画。",
+         "zhT": "Nǚ'ér zài huàhuà."
+        },
+        "f": {
+         "ru": "У них две дочери.",
+         "uz": "Ularning ikki qizi bor.",
+         "en": "They have two daughters.",
+         "tr": "Onların iki kızı var.",
+         "ar": "لديهم بنتان.",
+         "arT": "ladayhim bintān.",
+         "zh": "他们有两个女儿。",
+         "zhT": "Tāmen yǒu liǎng ge nǚ'ér."
+        }
+       }
       },
       {
        "ru": "муж",
@@ -617,7 +1513,29 @@
        "arT": "zawj",
        "zh": "丈夫",
        "zhT": "zhàngfu",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Муж на работе.",
+         "uz": "Erim ishda.",
+         "en": "My husband's at work.",
+         "tr": "Kocam işte.",
+         "ar": "زوجي في العمل.",
+         "arT": "zawjī fī l-ʿamal.",
+         "zh": "我老公在上班。",
+         "zhT": "Wǒ lǎogōng zài shàngbān."
+        },
+        "f": {
+         "ru": "Мой муж — водитель.",
+         "uz": "Turmush o'rtog'im haydovchi.",
+         "en": "My husband is a driver.",
+         "tr": "Eşim şoför.",
+         "ar": "زوجي سائق.",
+         "arT": "zawjī sāʾiq.",
+         "zh": "我丈夫是司机。",
+         "zhT": "Wǒ zhàngfu shì sījī."
+        }
+       }
       },
       {
        "ru": "жена",
@@ -628,7 +1546,29 @@
        "arT": "zawja",
        "zh": "妻子",
        "zhT": "qīzi",
-       "note": "араб. ة — женский род: zawj → zawja"
+       "note": "араб. ة — женский род: zawj → zawja",
+       "use": {
+        "c": {
+         "ru": "Жена готовит ужин.",
+         "uz": "Xotinim kechki ovqat tayyorlayapti.",
+         "en": "My wife's making dinner.",
+         "tr": "Karım akşam yemeği yapıyor.",
+         "ar": "زوجتي تطبخ العشاء.",
+         "arT": "zawjatī taṭbukhu l-ʿashāʾ.",
+         "zh": "我老婆在做晚饭。",
+         "zhT": "Wǒ lǎopó zài zuò wǎnfàn."
+        },
+        "f": {
+         "ru": "Позвольте представить мою супругу.",
+         "uz": "Rafiqamni tanishtirishga ijozat bering.",
+         "en": "Allow me to introduce my wife.",
+         "tr": "Eşimi tanıtmama izin verin.",
+         "ar": "اسمحوا لي أن أقدّم زوجتي.",
+         "arT": "ismaḥū lī an uqaddima zawjatī.",
+         "zh": "请允许我介绍一下我的妻子。",
+         "zhT": "Qǐng yǔnxǔ wǒ jièshào yíxià wǒ de qīzi."
+        }
+       }
       },
       {
        "ru": "ребёнок",
@@ -639,7 +1579,29 @@
        "arT": "ṭifl",
        "zh": "孩子",
        "zhT": "háizi",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Ребёнок спит.",
+         "uz": "Bola uxlayapti.",
+         "en": "The baby's sleeping.",
+         "tr": "Çocuk uyuyor.",
+         "ar": "الطفل نائم.",
+         "arT": "aṭ-ṭiflu nāʾim.",
+         "zh": "孩子在睡觉。",
+         "zhT": "Háizi zài shuìjiào."
+        },
+        "f": {
+         "ru": "Сколько у вас детей?",
+         "uz": "Nechta farzandingiz bor?",
+         "en": "How many children do you have?",
+         "tr": "Kaç çocuğunuz var?",
+         "ar": "كم طفلا عندكم؟",
+         "arT": "kam ṭiflan ʿindakum?",
+         "zh": "您有几个孩子？",
+         "zhT": "Nín yǒu jǐ ge háizi?"
+        }
+       }
       }
      ],
      "review": [
@@ -675,7 +1637,29 @@
        "arT": "bayt",
        "zh": "家 / 房子",
        "zhT": "jiā / fángzi",
-       "note": "тур. evim — мой дом"
+       "note": "тур. evim — мой дом",
+       "use": {
+        "c": {
+         "ru": "Я иду домой.",
+         "uz": "Uyga ketyapman.",
+         "en": "I'm going home.",
+         "tr": "Eve gidiyorum.",
+         "ar": "أنا ذاهب إلى البيت.",
+         "arT": "anā dhāhibun ilā l-bayt.",
+         "zh": "我回家了。",
+         "zhT": "Wǒ huíjiā le."
+        },
+        "f": {
+         "ru": "Дом находится в центре города.",
+         "uz": "Uy shahar markazida joylashgan.",
+         "en": "The house is located in the city centre.",
+         "tr": "Ev şehir merkezinde bulunuyor.",
+         "ar": "يقع البيت في وسط المدينة.",
+         "arT": "yaqaʿu l-baytu fī wasaṭi l-madīna.",
+         "zh": "房子位于市中心。",
+         "zhT": "Fángzi wèiyú shì zhōngxīn."
+        }
+       }
       },
       {
        "ru": "комната",
@@ -686,7 +1670,29 @@
        "arT": "ghurfa",
        "zh": "房间",
        "zhT": "fángjiān",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Моя комната маленькая.",
+         "uz": "Xonam kichkina.",
+         "en": "My room's small.",
+         "tr": "Odam küçük.",
+         "ar": "غرفتي صغيرة.",
+         "arT": "ghurfatī ṣaghīra.",
+         "zh": "我的房间很小。",
+         "zhT": "Wǒ de fángjiān hěn xiǎo."
+        },
+        "f": {
+         "ru": "Переговорная комната свободна.",
+         "uz": "Muzokaralar xonasi bo'sh.",
+         "en": "The meeting room is available.",
+         "tr": "Toplantı odası boş.",
+         "ar": "غرفة الاجتماعات متاحة.",
+         "arT": "ghurfatu l-ijtimāʿāti mutāḥa.",
+         "zh": "会议室是空的。",
+         "zhT": "Huìyìshì shì kōng de."
+        }
+       }
       },
       {
        "ru": "дверь",
@@ -697,7 +1703,29 @@
        "arT": "bāb",
        "zh": "门",
        "zhT": "mén",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Закрой дверь!",
+         "uz": "Eshikni yop!",
+         "en": "Shut the door!",
+         "tr": "Kapıyı kapat!",
+         "ar": "أغلق الباب!",
+         "arT": "aghliq al-bāb!",
+         "zh": "关门！",
+         "zhT": "Guān mén!"
+        },
+        "f": {
+         "ru": "Пожалуйста, закрывайте дверь.",
+         "uz": "Iltimos, eshikni yopib qo'ying.",
+         "en": "Please keep the door closed.",
+         "tr": "Lütfen kapıyı kapalı tutun.",
+         "ar": "يرجى إغلاق الباب.",
+         "arT": "yurjā ighlāqu l-bāb.",
+         "zh": "请随手关门。",
+         "zhT": "Qǐng suíshǒu guān mén."
+        }
+       }
       },
       {
        "ru": "окно",
@@ -708,7 +1736,29 @@
        "arT": "nāfidha",
        "zh": "窗户",
        "zhT": "chuānghu",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Открой окно, жарко.",
+         "uz": "Derazani och, issiq.",
+         "en": "Open the window, it's hot.",
+         "tr": "Pencereyi aç, sıcak.",
+         "ar": "افتح النافذة، الجو حار.",
+         "arT": "iftaḥ an-nāfidha, al-jawwu ḥārr.",
+         "zh": "开窗吧，太热了。",
+         "zhT": "Kāi chuāng ba, tài rè le."
+        },
+        "f": {
+         "ru": "Окна выходят на улицу.",
+         "uz": "Derazalar ko'chaga qaraydi.",
+         "en": "The windows face the street.",
+         "tr": "Pencereler sokağa bakıyor.",
+         "ar": "النوافذ تطل على الشارع.",
+         "arT": "an-nawāfidhu tuṭillu ʿalā sh-shāriʿ.",
+         "zh": "窗户朝着街道。",
+         "zhT": "Chuānghu cháozhe jiēdào."
+        }
+       }
       },
       {
        "ru": "стол",
@@ -719,7 +1769,29 @@
        "arT": "ṭāwila",
        "zh": "桌子",
        "zhT": "zhuōzi",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Еда на столе.",
+         "uz": "Ovqat stolda.",
+         "en": "Food's on the table.",
+         "tr": "Yemek masada.",
+         "ar": "الأكل على الطاولة.",
+         "arT": "al-aklu ʿalā ṭ-ṭāwila.",
+         "zh": "饭在桌子上。",
+         "zhT": "Fàn zài zhuōzi shàng."
+        },
+        "f": {
+         "ru": "Забронируйте, пожалуйста, столик на двоих.",
+         "uz": "Iltimos, ikki kishilik stol band qiling.",
+         "en": "Please book a table for two.",
+         "tr": "Lütfen iki kişilik bir masa ayırtın.",
+         "ar": "من فضلك، احجز طاولة لشخصين.",
+         "arT": "min faḍlik, iḥjiz ṭāwilatan li-shakhṣayn.",
+         "zh": "请预订一张两人桌。",
+         "zhT": "Qǐng yùdìng yì zhāng liǎng rén zhuō."
+        }
+       }
       }
      ],
      "review": [
@@ -755,7 +1827,29 @@
        "arT": "sarīr",
        "zh": "床",
        "zhT": "chuáng",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Я уже в кровати.",
+         "uz": "Men allaqachon yotoqdaman.",
+         "en": "I'm already in bed.",
+         "tr": "Ben zaten yataktayım.",
+         "ar": "أنا في السرير الآن.",
+         "arT": "anā fī s-sarīri l-ān.",
+         "zh": "我已经在床上了。",
+         "zhT": "Wǒ yǐjīng zài chuáng shang le."
+        },
+        "f": {
+         "ru": "В номере две кровати.",
+         "uz": "Xonada ikkita karavot bor.",
+         "en": "The room has two beds.",
+         "tr": "Odada iki yatak var.",
+         "ar": "في الغرفة سريران.",
+         "arT": "fī l-ghurfati sarīrān.",
+         "zh": "房间里有两张床。",
+         "zhT": "Fángjiān lǐ yǒu liǎng zhāng chuáng."
+        }
+       }
       },
       {
        "ru": "кухня",
@@ -766,7 +1860,29 @@
        "arT": "maṭbakh",
        "zh": "厨房",
        "zhT": "chúfáng",
-       "note": "уз. osh + xona = «комната для еды»"
+       "note": "уз. osh + xona = «комната для еды»",
+       "use": {
+        "c": {
+         "ru": "Чай на кухне.",
+         "uz": "Choy oshxonada.",
+         "en": "Tea's in the kitchen.",
+         "tr": "Çay mutfakta.",
+         "ar": "الشاي في المطبخ.",
+         "arT": "ash-shāyu fī l-maṭbakh.",
+         "zh": "茶在厨房。",
+         "zhT": "Chá zài chúfáng."
+        },
+        "f": {
+         "ru": "Кухня оснащена всем необходимым.",
+         "uz": "Oshxona barcha kerakli narsalar bilan jihozlangan.",
+         "en": "The kitchen is fully equipped.",
+         "tr": "Mutfak tamamen donanımlı.",
+         "ar": "المطبخ مجهز بالكامل.",
+         "arT": "al-maṭbakhu mujahhazun bi-l-kāmil.",
+         "zh": "厨房设备齐全。",
+         "zhT": "Chúfáng shèbèi qíquán."
+        }
+       }
       },
       {
        "ru": "улица",
@@ -777,7 +1893,29 @@
        "arT": "shāriʿ",
        "zh": "街",
        "zhT": "jiē",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Какая улица?",
+         "uz": "Qaysi ko'cha?",
+         "en": "Which street?",
+         "tr": "Hangi sokak?",
+         "ar": "أي شارع؟",
+         "arT": "ayyu shāriʿ?",
+         "zh": "哪条街？",
+         "zhT": "Nǎ tiáo jiē?"
+        },
+        "f": {
+         "ru": "Офис находится на улице Навои, дом 5.",
+         "uz": "Ofis Navoiy ko'chasi, 5-uyda joylashgan.",
+         "en": "The office is at 5 Navoi Street.",
+         "tr": "Ofis Navoi Caddesi, 5 numarada.",
+         "ar": "المكتب في شارع نوائي، رقم ٥.",
+         "arT": "al-maktabu fī shāriʿi Nawāʾī, raqm khamsa.",
+         "zh": "办公室在纳沃伊街五号。",
+         "zhT": "Bàngōngshì zài Nàwòyī jiē wǔ hào."
+        }
+       }
       },
       {
        "ru": "город",
@@ -788,7 +1926,29 @@
        "arT": "madīna",
        "zh": "城市",
        "zhT": "chéngshì",
-       "note": "уз. shahar и тур. şehir — из персидского"
+       "note": "уз. shahar и тур. şehir — из персидского",
+       "use": {
+        "c": {
+         "ru": "Красивый город!",
+         "uz": "Chiroyli shahar!",
+         "en": "What a beautiful city!",
+         "tr": "Ne güzel bir şehir!",
+         "ar": "مدينة جميلة!",
+         "arT": "madīna jamīla!",
+         "zh": "这个城市真漂亮！",
+         "zhT": "Zhège chéngshì zhēn piàoliang!"
+        },
+        "f": {
+         "ru": "Наш завод расположен за городом.",
+         "uz": "Zavodimiz shahar tashqarisida joylashgan.",
+         "en": "Our plant is located outside the city.",
+         "tr": "Fabrikamız şehir dışında.",
+         "ar": "يقع مصنعنا خارج المدينة.",
+         "arT": "yaqaʿu maṣnaʿunā khārija l-madīna.",
+         "zh": "我们的工厂在城外。",
+         "zhT": "Wǒmen de gōngchǎng zài chéng wài."
+        }
+       }
       },
       {
        "ru": "жить",
@@ -799,7 +1959,29 @@
        "arT": "sakana / yaskunu",
        "zh": "住",
        "zhT": "zhù",
-       "note": "уз. yashamoq = тур. yaşamak"
+       "note": "уз. yashamoq = тур. yaşamak",
+       "use": {
+        "c": {
+         "ru": "Где живёшь?",
+         "uz": "Qayerda yashaysan?",
+         "en": "Where do you live?",
+         "tr": "Nerede yaşıyorsun?",
+         "ar": "أين تسكن؟",
+         "arT": "ayna taskun?",
+         "zh": "你住哪儿？",
+         "zhT": "Nǐ zhù nǎr?"
+        },
+        "f": {
+         "ru": "Я живу в Ташкенте уже пять лет.",
+         "uz": "Men Toshkentda besh yildan beri yashayman.",
+         "en": "I have lived in Tashkent for five years.",
+         "tr": "Beş yıldır Taşkent'te yaşıyorum.",
+         "ar": "أسكن في طشقند منذ خمس سنوات.",
+         "arT": "askunu fī Ṭashqand mundhu khamsi sanawāt.",
+         "zh": "我在塔什干住了五年了。",
+         "zhT": "Wǒ zài Tǎshígān zhù le wǔ nián le."
+        }
+       }
       }
      ],
      "review": [
@@ -835,7 +2017,29 @@
        "arT": "ʿamal",
        "zh": "工作",
        "zhT": "gōngzuò",
-       "note": "уз. ish = тур. iş"
+       "note": "уз. ish = тур. iş",
+       "use": {
+        "c": {
+         "ru": "Я на работе.",
+         "uz": "Men ishdaman.",
+         "en": "I'm at work.",
+         "tr": "İşteyim.",
+         "ar": "أنا في العمل.",
+         "arT": "anā fī l-ʿamal.",
+         "zh": "我在上班。",
+         "zhT": "Wǒ zài shàngbān."
+        },
+        "f": {
+         "ru": "Работа будет выполнена в срок.",
+         "uz": "Ish o'z vaqtida bajariladi.",
+         "en": "The work will be completed on time.",
+         "tr": "İş zamanında tamamlanacak.",
+         "ar": "سيُنجز العمل في الوقت المحدد.",
+         "arT": "sa-yunjazu l-ʿamalu fī l-waqti l-muḥaddad.",
+         "zh": "工作将按时完成。",
+         "zhT": "Gōngzuò jiāng ànshí wánchéng."
+        }
+       }
       },
       {
        "ru": "рабочий",
@@ -846,7 +2050,29 @@
        "arT": "ʿāmil",
        "zh": "工人",
        "zhT": "gōngrén",
-       "note": "аффикс -chi / -çi — «тот, кто делает»"
+       "note": "аффикс -chi / -çi — «тот, кто делает»",
+       "use": {
+        "c": {
+         "ru": "Рабочие на обеде.",
+         "uz": "Ishchilar tushlikda.",
+         "en": "The workers are on lunch.",
+         "tr": "İşçiler öğle yemeğinde.",
+         "ar": "العمال في استراحة الغداء.",
+         "arT": "al-ʿummālu fī stirāḥati l-ghadāʾ.",
+         "zh": "工人们在吃午饭。",
+         "zhT": "Gōngrénmen zài chī wǔfàn."
+        },
+        "f": {
+         "ru": "На заводе работают пятьдесят рабочих.",
+         "uz": "Zavodda ellikta ishchi ishlaydi.",
+         "en": "Fifty workers are employed at the plant.",
+         "tr": "Fabrikada elli işçi çalışıyor.",
+         "ar": "يعمل في المصنع خمسون عاملا.",
+         "arT": "yaʿmalu fī l-maṣnaʿi khamsūna ʿāmilan.",
+         "zh": "工厂有五十名工人。",
+         "zhT": "Gōngchǎng yǒu wǔshí míng gōngrén."
+        }
+       }
       },
       {
        "ru": "врач",
@@ -857,7 +2083,29 @@
        "arT": "ṭabīb",
        "zh": "医生",
        "zhT": "yīshēng",
-       "note": "уз. tabib — из араб. طبيب"
+       "note": "уз. tabib — из араб. طبيب",
+       "use": {
+        "c": {
+         "ru": "Мне нужен врач.",
+         "uz": "Menga shifokor kerak.",
+         "en": "I need a doctor.",
+         "tr": "Doktora ihtiyacım var.",
+         "ar": "أحتاج إلى طبيب.",
+         "arT": "aḥtāju ilā ṭabīb.",
+         "zh": "我要看医生。",
+         "zhT": "Wǒ yào kàn yīshēng."
+        },
+        "f": {
+         "ru": "Врач принимает с девяти до пяти.",
+         "uz": "Shifokor to'qqizdan beshgacha qabul qiladi.",
+         "en": "The doctor sees patients from nine to five.",
+         "tr": "Doktor dokuzdan beşe kadar hasta kabul ediyor.",
+         "ar": "يستقبل الطبيب المرضى من التاسعة إلى الخامسة.",
+         "arT": "yastaqbilu ṭ-ṭabību l-marḍā mina t-tāsiʿati ilā l-khāmisa.",
+         "zh": "医生九点到五点接诊。",
+         "zhT": "Yīshēng jiǔ diǎn dào wǔ diǎn jiēzhěn."
+        }
+       }
       },
       {
        "ru": "учитель",
@@ -868,7 +2116,29 @@
        "arT": "muʿallim",
        "zh": "老师",
        "zhT": "lǎoshī",
-       "note": "уз. muallim — из араб. معلّم"
+       "note": "уз. muallim — из араб. معلّم",
+       "use": {
+        "c": {
+         "ru": "Учитель добрый.",
+         "uz": "O'qituvchi mehribon.",
+         "en": "The teacher's nice.",
+         "tr": "Öğretmen çok iyi.",
+         "ar": "المعلم لطيف.",
+         "arT": "al-muʿallimu laṭīf.",
+         "zh": "老师很好。",
+         "zhT": "Lǎoshī hěn hǎo."
+        },
+        "f": {
+         "ru": "Уважаемый учитель, благодарим вас.",
+         "uz": "Hurmatli ustoz, sizga minnatdormiz.",
+         "en": "Dear teacher, we are grateful to you.",
+         "tr": "Sayın öğretmenim, size teşekkür ederiz.",
+         "ar": "أستاذنا الفاضل، نشكرك.",
+         "arT": "ustādhunā l-fāḍil, nashkuruk.",
+         "zh": "尊敬的老师，谢谢您。",
+         "zhT": "Zūnjìng de lǎoshī, xièxie nín."
+        }
+       }
       },
       {
        "ru": "водитель",
@@ -879,7 +2149,29 @@
        "arT": "sāʾiq",
        "zh": "司机",
        "zhT": "sījī",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Водитель ждёт.",
+         "uz": "Haydovchi kutyapti.",
+         "en": "The driver's waiting.",
+         "tr": "Şoför bekliyor.",
+         "ar": "السائق ينتظر.",
+         "arT": "as-sāʾiqu yantaẓir.",
+         "zh": "司机在等。",
+         "zhT": "Sījī zài děng."
+        },
+        "f": {
+         "ru": "Водитель доставит груз завтра.",
+         "uz": "Haydovchi yukni ertaga yetkazadi.",
+         "en": "The driver will deliver the cargo tomorrow.",
+         "tr": "Şoför yükü yarın teslim edecek.",
+         "ar": "سيوصل السائق الشحنة غدا.",
+         "arT": "sa-yuwaṣṣilu s-sāʾiqu sh-shuḥnata ghadan.",
+         "zh": "司机明天送货。",
+         "zhT": "Sījī míngtiān sònghuò."
+        }
+       }
       }
      ],
      "review": [
@@ -915,7 +2207,29 @@
        "arT": "muhandis",
        "zh": "工程师",
        "zhT": "gōngchéngshī",
-       "note": "уз. и тур. — из араб. مهندس"
+       "note": "уз. и тур. — из араб. مهندس",
+       "use": {
+        "c": {
+         "ru": "Инженер уже тут.",
+         "uz": "Muhandis shu yerda.",
+         "en": "The engineer's here.",
+         "tr": "Mühendis burada.",
+         "ar": "المهندس هنا.",
+         "arT": "al-muhandisu hunā.",
+         "zh": "工程师来了。",
+         "zhT": "Gōngchéngshī lái le."
+        },
+        "f": {
+         "ru": "Инженер проверит оборудование.",
+         "uz": "Muhandis uskunani tekshiradi.",
+         "en": "The engineer will inspect the equipment.",
+         "tr": "Mühendis ekipmanı kontrol edecek.",
+         "ar": "سيفحص المهندس المعدات.",
+         "arT": "sa-yafḥaṣu l-muhandisu l-muʿiddāt.",
+         "zh": "工程师会检查设备。",
+         "zhT": "Gōngchéngshī huì jiǎnchá shèbèi."
+        }
+       }
       },
       {
        "ru": "директор",
@@ -926,7 +2240,29 @@
        "arT": "mudīr",
        "zh": "经理",
        "zhT": "jīnglǐ",
-       "note": "тур. müdür — из араб. مدير"
+       "note": "тур. müdür — из араб. مدير",
+       "use": {
+        "c": {
+         "ru": "Шеф на месте?",
+         "uz": "Boshliq joyidami?",
+         "en": "Is the boss in?",
+         "tr": "Müdür burada mı?",
+         "ar": "هل المدير موجود؟",
+         "arT": "hal al-mudīru mawjūd?",
+         "zh": "经理在吗？",
+         "zhT": "Jīnglǐ zài ma?"
+        },
+        "f": {
+         "ru": "Директор подпишет договор.",
+         "uz": "Direktor shartnomani imzolaydi.",
+         "en": "The director will sign the contract.",
+         "tr": "Müdür sözleşmeyi imzalayacak.",
+         "ar": "سيوقّع المدير العقد.",
+         "arT": "sa-yuwaqqiʿu l-mudīru l-ʿaqd.",
+         "zh": "经理会签合同。",
+         "zhT": "Jīnglǐ huì qiān hétong."
+        }
+       }
       },
       {
        "ru": "работать",
@@ -937,7 +2273,29 @@
        "arT": "ʿamila / yaʿmalu",
        "zh": "工作",
        "zhT": "gōngzuò",
-       "note": "корень ع-م-ل: عمل работа, عامل рабочий"
+       "note": "корень ع-م-ل: عمل работа, عامل рабочий",
+       "use": {
+        "c": {
+         "ru": "Сегодня работаю допоздна.",
+         "uz": "Bugun kechgacha ishlayman.",
+         "en": "I'm working late today.",
+         "tr": "Bugün geç saate kadar çalışıyorum.",
+         "ar": "أعمل اليوم حتى وقت متأخر.",
+         "arT": "aʿmalu l-yawma ḥattā waqtin mutaʾakhkhir.",
+         "zh": "我今天加班。",
+         "zhT": "Wǒ jīntiān jiābān."
+        },
+        "f": {
+         "ru": "Мы работаем с клиентами из Европы.",
+         "uz": "Biz Yevropadagi mijozlar bilan ishlaymiz.",
+         "en": "We work with clients from Europe.",
+         "tr": "Avrupa'dan müşterilerle çalışıyoruz.",
+         "ar": "نعمل مع عملاء من أوروبا.",
+         "arT": "naʿmalu maʿa ʿumalāʾa min Ūrūbbā.",
+         "zh": "我们与欧洲客户合作。",
+         "zhT": "Wǒmen yǔ Ōuzhōu kèhù hézuò."
+        }
+       }
       },
       {
        "ru": "компания",
@@ -948,7 +2306,29 @@
        "arT": "sharika",
        "zh": "公司",
        "zhT": "gōngsī",
-       "note": "тур. şirket — из араб. شركة"
+       "note": "тур. şirket — из араб. شركة",
+       "use": {
+        "c": {
+         "ru": "В какой компании работаешь?",
+         "uz": "Qaysi kompaniyada ishlaysan?",
+         "en": "Which company do you work for?",
+         "tr": "Hangi şirkette çalışıyorsun?",
+         "ar": "في أي شركة تعمل؟",
+         "arT": "fī ayyi sharikatin taʿmal?",
+         "zh": "你在哪家公司工作？",
+         "zhT": "Nǐ zài nǎ jiā gōngsī gōngzuò?"
+        },
+        "f": {
+         "ru": "Наша компания экспортирует замороженные ягоды.",
+         "uz": "Kompaniyamiz muzlatilgan rezavorlarni eksport qiladi.",
+         "en": "Our company exports frozen berries.",
+         "tr": "Şirketimiz dondurulmuş meyve ihraç ediyor.",
+         "ar": "تصدّر شركتنا التوت المجمّد.",
+         "arT": "tuṣaddiru sharikatunā t-tūta l-mujammad.",
+         "zh": "我们公司出口冷冻浆果。",
+         "zhT": "Wǒmen gōngsī chūkǒu lěngdòng jiāngguǒ."
+        }
+       }
       },
       {
        "ru": "завод",
@@ -959,7 +2339,29 @@
        "arT": "maṣnaʿ",
        "zh": "工厂",
        "zhT": "gōngchǎng",
-       "note": ""
+       "note": "",
+       "use": {
+        "c": {
+         "ru": "Я на заводе.",
+         "uz": "Men zavoddaman.",
+         "en": "I'm at the plant.",
+         "tr": "Fabrikadayım.",
+         "ar": "أنا في المصنع.",
+         "arT": "anā fī l-maṣnaʿ.",
+         "zh": "我在工厂。",
+         "zhT": "Wǒ zài gōngchǎng."
+        },
+        "f": {
+         "ru": "Завод работает в две смены.",
+         "uz": "Zavod ikki smenada ishlaydi.",
+         "en": "The plant operates in two shifts.",
+         "tr": "Fabrika iki vardiya çalışıyor.",
+         "ar": "يعمل المصنع بنظام نوبتين.",
+         "arT": "yaʿmalu l-maṣnaʿu bi-niẓāmi nawbatayn.",
+         "zh": "工厂实行两班制。",
+         "zhT": "Gōngchǎng shíxíng liǎng bān zhì."
+        }
+       }
       }
      ],
      "review": [
@@ -989,7 +2391,89 @@
     "Моя жена — учитель.",
     "Мы живём в доме в городе.",
     "Ты знаешь директора компании?"
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "Present Simple — привычные действия: I work, he works (+s в 3-м лице). Вопрос и отрицание с do / does. a / an — «какой-то», the — «тот самый, известный».",
+     "ex": [
+      {
+       "t": "I work at a factory.",
+       "tr": "",
+       "ru": "Я работаю на заводе."
+      },
+      {
+       "t": "She doesn't live here.",
+       "tr": "",
+       "ru": "Она здесь не живёт."
+      },
+      {
+       "t": "The director is in the office.",
+       "tr": "",
+       "ru": "Директор в офисе."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Множественное число -lar / -ler: ev → evler, oda → odalar. Притяжательные: evim (мой дом), evin (твой), evi (его). В разговоре местоимение опускают.",
+     "ex": [
+      {
+       "t": "Evim büyük.",
+       "tr": "",
+       "ru": "Мой дом большой."
+      },
+      {
+       "t": "Kardeşlerim var.",
+       "tr": "",
+       "ru": "У меня есть братья и сёстры."
+      },
+      {
+       "t": "Babanın adı ne?",
+       "tr": "",
+       "ru": "Как зовут твоего отца?"
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Женский род обычно с ة: معلّم → معلّمة. Артикль ال: перед «солнечными» буквами (т, д, р, з, с, ш, н…) л не читается — الشارع ash-shāriʿ; перед «лунными» читается — القلم al-qalam.",
+     "ex": [
+      {
+       "t": "المعلّمة في الصف.",
+       "tr": "al-muʿallimatu fī ṣ-ṣaff.",
+       "ru": "Учительница в классе."
+      },
+      {
+       "t": "الشارع طويل.",
+       "tr": "ash-shāriʿu ṭawīl.",
+       "ru": "Улица длинная."
+      },
+      {
+       "t": "القلم على الطاولة.",
+       "tr": "al-qalamu ʿalā ṭ-ṭāwila.",
+       "ru": "Ручка на столе."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "是 связывает два существительных: 我是老师. С прилагательными 是 не нужен: 我很忙. 的 — «чей»: 我的家. Порядок: кто — когда — где — что делает.",
+     "ex": [
+      {
+       "t": "我是工程师。",
+       "tr": "Wǒ shì gōngchéngshī.",
+       "ru": "Я инженер."
+      },
+      {
+       "t": "这是我的房间。",
+       "tr": "Zhè shì wǒ de fángjiān.",
+       "ru": "Это моя комната."
+      },
+      {
+       "t": "我在工厂工作。",
+       "tr": "Wǒ zài gōngchǎng gōngzuò.",
+       "ru": "Я работаю на заводе."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 3,
@@ -1182,7 +2666,89 @@
     "Клубника дорогая, а яблоки дешёвые.",
     "Наша компания продаёт малину и чернику.",
     "На кухне есть хлеб, молоко и чай."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "there is — с ед. ч., there are — с мн. ч. much — с неисчисляемыми (much water), many — с исчисляемыми (many boxes). В разговоре чаще a lot of.",
+     "ex": [
+      {
+       "t": "There are ten boxes in the truck.",
+       "tr": "",
+       "ru": "В грузовике десять ящиков."
+      },
+      {
+       "t": "How much is it?",
+       "tr": "",
+       "ru": "Сколько это стоит?"
+      },
+      {
+       "t": "We don't have many apples.",
+       "tr": "",
+       "ru": "У нас немного яблок."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "-da / -de — где (evde), -dan / -den — откуда (evden), -(y)a / -(y)e — куда (eve). var — есть, yok — нет.",
+     "ex": [
+      {
+       "t": "Depoda elma var.",
+       "tr": "",
+       "ru": "На складе есть яблоки."
+      },
+      {
+       "t": "Çilek yok.",
+       "tr": "",
+       "ru": "Клубники нет."
+      },
+      {
+       "t": "Pazardan geliyorum.",
+       "tr": "",
+       "ru": "Я иду с рынка."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Именное предложение без глагола: الكرز لذيذ «вишня вкусная». هذا — «этот», هذه — «эта». Числа 3–10 согласуются «наоборот»: ثلاثة رجال, ثلاث نساء.",
+     "ex": [
+      {
+       "t": "هذا تفاح.",
+       "tr": "hādhā tuffāḥ.",
+       "ru": "Это яблоки."
+      },
+      {
+       "t": "هذه فراولة طازجة.",
+       "tr": "hādhihi farāwila ṭāzija.",
+       "ru": "Это свежая клубника."
+      },
+      {
+       "t": "كم السعر؟",
+       "tr": "kam as-siʿr?",
+       "ru": "Какая цена?"
+      }
+     ]
+    },
+    "zh": {
+     "rule": "Между числом и предметом — счётное слово: 一个人, 两斤苹果. 有 — есть, 没有 — нет (не 不有). 多少钱 — сколько стоит.",
+     "ex": [
+      {
+       "t": "这个多少钱？",
+       "tr": "Zhège duōshao qián?",
+       "ru": "Сколько это стоит?"
+      },
+      {
+       "t": "我要两公斤樱桃。",
+       "tr": "Wǒ yào liǎng gōngjīn yīngtáo.",
+       "ru": "Мне два килограмма вишни."
+      },
+      {
+       "t": "仓库里没有草莓。",
+       "tr": "Cāngkù lǐ méiyǒu cǎoméi.",
+       "ru": "На складе нет клубники."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 4,
@@ -1375,7 +2941,89 @@
     "Завтра мы едем в город.",
     "В субботу я отдыхаю дома с семьёй.",
     "Сейчас вечер, дети спят."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "Present Continuous: am / is / are + -ing — действие сейчас. Предлоги: at — время (at 5), on — дни (on Monday), in — месяцы, годы, части дня (in the morning).",
+     "ex": [
+      {
+       "t": "I'm driving to the plant now.",
+       "tr": "",
+       "ru": "Я сейчас еду на завод."
+      },
+      {
+       "t": "The meeting is on Monday at ten.",
+       "tr": "",
+       "ru": "Встреча в понедельник в десять."
+      },
+      {
+       "t": "We start work in the morning.",
+       "tr": "",
+       "ru": "Мы начинаем работу утром."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Настоящее время -(ı)yor: geliyorum, çalışıyorsun. Отрицание -mi-: gelmiyorum. Вопрос — отдельная частица mı: Geliyor musun?",
+     "ex": [
+      {
+       "t": "Şimdi çalışıyorum.",
+       "tr": "",
+       "ru": "Я сейчас работаю."
+      },
+      {
+       "t": "Bugün gelmiyor.",
+       "tr": "",
+       "ru": "Он сегодня не придёт."
+      },
+      {
+       "t": "Kahve içiyor musun?",
+       "tr": "",
+       "ru": "Ты пьёшь кофе?"
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Настоящее время: приставка показывает лицо — أ я (أعمل), ت ты (تعمل), ي он (يعمل), ن мы (نعمل).",
+     "ex": [
+      {
+       "t": "أعمل في الصباح.",
+       "tr": "aʿmalu fī ṣ-ṣabāḥ.",
+       "ru": "Я работаю утром."
+      },
+      {
+       "t": "متى تذهب إلى المصنع؟",
+       "tr": "matā tadhhabu ilā l-maṣnaʿ?",
+       "ru": "Когда ты едешь на завод?"
+      },
+      {
+       "t": "نشرب الشاي معا.",
+       "tr": "nashrabu sh-shāya maʿan.",
+       "ru": "Мы пьём чай вместе."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "Время ставят в начало, перед глаголом: 我八点上班. 在 + глагол — «сейчас делаю»: 我在吃饭.",
+     "ex": [
+      {
+       "t": "我早上七点起床。",
+       "tr": "Wǒ zǎoshang qī diǎn qǐchuáng.",
+       "ru": "Я встаю в семь утра."
+      },
+      {
+       "t": "他在开会。",
+       "tr": "Tā zài kāihuì.",
+       "ru": "Он сейчас на совещании."
+      },
+      {
+       "t": "我们明天去比什凯克。",
+       "tr": "Wǒmen míngtiān qù Bǐshíkǎikè.",
+       "ru": "Завтра мы едем в Бишкек."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 5,
@@ -1628,7 +3276,89 @@
     "Цена — тысяча долларов за тонну.",
     "Покупатель заплатил аванс.",
     "У компании нет долга."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "Past Simple: правильные глаголы + -ed (ordered), неправильные — своя форма (buy → bought, send → sent). Вопрос и отрицание с did.",
+     "ex": [
+      {
+       "t": "We bought five tonnes.",
+       "tr": "",
+       "ru": "Мы купили пять тонн."
+      },
+      {
+       "t": "Did you send the invoice?",
+       "tr": "",
+       "ru": "Ты отправил счёт?"
+      },
+      {
+       "t": "They didn't pay yesterday.",
+       "tr": "",
+       "ru": "Вчера они не заплатили."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Прошедшее -dı / -di / -du / -dü (после глухих -tı): aldım — я купил, sattık — мы продали. Отрицание: almadım.",
+     "ex": [
+      {
+       "t": "Dün çilek aldık.",
+       "tr": "",
+       "ru": "Вчера мы купили клубнику."
+      },
+      {
+       "t": "Faturayı gönderdin mi?",
+       "tr": "",
+       "ru": "Ты отправил счёт?"
+      },
+      {
+       "t": "Müşteri ödemedi.",
+       "tr": "",
+       "ru": "Клиент не заплатил."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Прошедшее время — окончания: باع «он продал», بعتُ «я продал», اشترينا «мы купили». Корень из трёх согласных даёт семью слов: ب-ي-ع — продавать, بائع — продавец.",
+     "ex": [
+      {
+       "t": "اشترينا التوت أمس.",
+       "tr": "ishtaraynā t-tūta ams.",
+       "ru": "Вчера мы купили ягоды."
+      },
+      {
+       "t": "باع التاجر الكرز.",
+       "tr": "bāʿa t-tājiru l-karaz.",
+       "ru": "Торговец продал вишню."
+      },
+      {
+       "t": "هل دفعت الفاتورة؟",
+       "tr": "hal dafaʿta l-fātūra?",
+       "ru": "Ты оплатил счёт?"
+      }
+     ]
+    },
+    "zh": {
+     "rule": "了 после глагола — действие завершено: 我买了. 过 — «был опыт»: 我去过中国. Отрицание прошлого — 没(有): 他没来.",
+     "ex": [
+      {
+       "t": "我们买了五吨。",
+       "tr": "Wǒmen mǎi le wǔ dūn.",
+       "ru": "Мы купили пять тонн."
+      },
+      {
+       "t": "你去过中国吗？",
+       "tr": "Nǐ qù guo Zhōngguó ma?",
+       "ru": "Ты бывал в Китае?"
+      },
+      {
+       "t": "客户还没付款。",
+       "tr": "Kèhù hái méi fùkuǎn.",
+       "ru": "Клиент ещё не заплатил."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 6,
@@ -1881,7 +3611,89 @@
     "Ягоды хранятся в коробках по десять килограмм.",
     "Грузовик приедет в пятницу.",
     "Качество хорошее, брака нет."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "will — решение или прогноз (I'll call you), going to — план (We're going to open a line). Пассив: be + 3-я форма — The goods were loaded.",
+     "ex": [
+      {
+       "t": "I'll call you back.",
+       "tr": "",
+       "ru": "Я перезвоню."
+      },
+      {
+       "t": "We're going to open a new line.",
+       "tr": "",
+       "ru": "Мы собираемся открыть новую линию."
+      },
+      {
+       "t": "The goods were loaded yesterday.",
+       "tr": "",
+       "ru": "Товар погрузили вчера."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Будущее -(y)acak / -(y)ecek: geleceğim — я приду, yükleyeceğiz — мы погрузим. Отрицание: gelmeyecek.",
+     "ex": [
+      {
+       "t": "Yarın yükleyeceğiz.",
+       "tr": "",
+       "ru": "Завтра погрузим."
+      },
+      {
+       "t": "Kamyon saat beşte gelecek.",
+       "tr": "",
+       "ru": "Грузовик придёт в пять."
+      },
+      {
+       "t": "Fiyat değişmeyecek.",
+       "tr": "",
+       "ru": "Цена не изменится."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Будущее: سـ или سوف + настоящее: سأتصل «я позвоню». Отрицания: لا — сейчас (لا أعرف), لم — в прошлом (لم أذهب), لن — в будущем (لن نتأخر).",
+     "ex": [
+      {
+       "t": "سأتصل بك غدا.",
+       "tr": "sa-attaṣilu bika ghadan.",
+       "ru": "Я позвоню тебе завтра."
+      },
+      {
+       "t": "لن نتأخر.",
+       "tr": "lan nataʾakhkhar.",
+       "ru": "Мы не опоздаем."
+      },
+      {
+       "t": "لم يصل الشحن بعد.",
+       "tr": "lam yaṣili sh-shaḥnu baʿd.",
+       "ru": "Груз ещё не прибыл."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "Будущее: 会 — прогноз, 要 / 打算 — план. Пассив — 被: 货被装好了 «груз погружен».",
+     "ex": [
+      {
+       "t": "明天会下雨。",
+       "tr": "Míngtiān huì xià yǔ.",
+       "ru": "Завтра будет дождь."
+      },
+      {
+       "t": "我们打算扩建仓库。",
+       "tr": "Wǒmen dǎsuan kuòjiàn cāngkù.",
+       "ru": "Мы планируем расширить склад."
+      },
+      {
+       "t": "货已经被装好了。",
+       "tr": "Huò yǐjīng bèi zhuānghǎo le.",
+       "ru": "Груз уже погружен."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 7,
@@ -2134,7 +3946,89 @@
     "Мы должны подтвердить заказ до понедельника.",
     "К сожалению, срок доставки — две недели.",
     "Пожалуйста, позвоните мне завтра утром."
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "can — могу, must — обязан, should — стоит (совет). Вежливо: Could you…? В деловом письме: We would like to… вместо We want…",
+     "ex": [
+      {
+       "t": "Could you send the price list?",
+       "tr": "",
+       "ru": "Не могли бы вы прислать прайс?"
+      },
+      {
+       "t": "We must sign by Friday.",
+       "tr": "",
+       "ru": "Мы должны подписать до пятницы."
+      },
+      {
+       "t": "You should check the contract.",
+       "tr": "",
+       "ru": "Вам стоит проверить договор."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "-(y)abil — «мочь»: gelebilirim. -malı / -meli — «должен»: imzalamalıyız. Вежливая просьба: …ebilir misiniz?",
+     "ex": [
+      {
+       "t": "Fiyat listesini gönderebilir misiniz?",
+       "tr": "",
+       "ru": "Не могли бы вы прислать прайс?"
+      },
+      {
+       "t": "Cuma'ya kadar imzalamalıyız.",
+       "tr": "",
+       "ru": "Мы должны подписать до пятницы."
+      },
+      {
+       "t": "Yarın görüşebiliriz.",
+       "tr": "",
+       "ru": "Мы можем встретиться завтра."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Местоимения-суффиксы: كتابي «моя книга», شركتنا «наша компания», عقدكم «ваш договор». Вежливо: من فضلك — пожалуйста, هل يمكنكم…؟ — не могли бы вы…?",
+     "ex": [
+      {
+       "t": "هل يمكنكم إرسال قائمة الأسعار؟",
+       "tr": "hal yumkinukum irsālu qāʾimati l-asʿār?",
+       "ru": "Не могли бы вы прислать прайс?"
+      },
+      {
+       "t": "شركتنا مستعدة للتعاون.",
+       "tr": "sharikatunā mustaʿiddatun li-t-taʿāwun.",
+       "ru": "Наша компания готова к сотрудничеству."
+      },
+      {
+       "t": "من فضلك، وقّع هنا.",
+       "tr": "min faḍlik, waqqiʿ hunā.",
+       "ru": "Пожалуйста, подпишите здесь."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "可以 — можно, 能 — могу (есть возможность), 会 — умею, 应该 — следует. Вежливо: 请… и 能不能…?",
+     "ex": [
+      {
+       "t": "能不能便宜一点？",
+       "tr": "Néng bu néng piányi yìdiǎn?",
+       "ru": "Можно немного дешевле?"
+      },
+      {
+       "t": "我们应该周五前签合同。",
+       "tr": "Wǒmen yīnggāi zhōuwǔ qián qiān hétong.",
+       "ru": "Нам следует подписать договор до пятницы."
+      },
+      {
+       "t": "请把报价发给我们。",
+       "tr": "Qǐng bǎ bàojià fā gěi wǒmen.",
+       "ru": "Пожалуйста, пришлите нам предложение."
+      }
+     ]
+    }
+   }
   },
   {
    "n": 8,
@@ -2387,7 +4281,89 @@
     "Гостиница находится близко к центру.",
     "Летом здесь жарче, чем в Ташкенте.",
     "Где здесь аптека?"
-   ]
+   ],
+   "gram": {
+    "en": {
+     "rule": "Present Perfect: have / has + 3-я форма — результат к настоящему: I have booked a hotel. Сравнение: cheap → cheaper → the cheapest; expensive → more expensive.",
+     "ex": [
+      {
+       "t": "I have already booked the tickets.",
+       "tr": "",
+       "ru": "Я уже забронировал билеты."
+      },
+      {
+       "t": "The train is cheaper than the plane.",
+       "tr": "",
+       "ru": "Поезд дешевле самолёта."
+      },
+      {
+       "t": "This is the best hotel in town.",
+       "tr": "",
+       "ru": "Это лучший отель в городе."
+      }
+     ]
+    },
+    "tr": {
+     "rule": "Условие -sa / -se: gelirsen — если придёшь, ucuzsa — если дёшево. Нереальное желание: vaktim olsa — будь у меня время.",
+     "ex": [
+      {
+       "t": "Erken gelirsen, birlikte gideriz.",
+       "tr": "",
+       "ru": "Если придёшь рано, поедем вместе."
+      },
+      {
+       "t": "Bilet ucuzsa, alalım.",
+       "tr": "",
+       "ru": "Если билет дешёвый, давай купим."
+      },
+      {
+       "t": "Vaktim olsa, İstanbul'a giderim.",
+       "tr": "",
+       "ru": "Будь у меня время, я бы поехал в Стамбул."
+      }
+     ]
+    },
+    "ar": {
+     "rule": "Масдар — отглагольное существительное: سافر «путешествовал» → سفر «поездка». Сравнение по модели أفعل: كبير → أكبر, رخيص → أرخص + من «чем».",
+     "ex": [
+      {
+       "t": "السفر بالقطار أرخص من الطائرة.",
+       "tr": "as-safaru bi-l-qiṭāri arkhaṣu mina ṭ-ṭāʾira.",
+       "ru": "Поездом дешевле, чем самолётом."
+      },
+      {
+       "t": "دبي أكبر من الشارقة.",
+       "tr": "Dubayy akbaru mina sh-Shāriqa.",
+       "ru": "Дубай больше Шарджи."
+      },
+      {
+       "t": "أحبّ السفر.",
+       "tr": "uḥibbu s-safar.",
+       "ru": "Я люблю путешествовать."
+      }
+     ]
+    },
+    "zh": {
+     "rule": "Сравнение: A 比 B + прилагательное: 火车比飞机便宜. 最 — самый: 最好. 过 — опыт: 我坐过高铁.",
+     "ex": [
+      {
+       "t": "火车比飞机便宜。",
+       "tr": "Huǒchē bǐ fēijī piányi.",
+       "ru": "Поезд дешевле самолёта."
+      },
+      {
+       "t": "这是最好的酒店。",
+       "tr": "Zhè shì zuì hǎo de jiǔdiàn.",
+       "ru": "Это лучший отель."
+      },
+      {
+       "t": "我坐过高铁。",
+       "tr": "Wǒ zuò guo gāotiě.",
+       "ru": "Я ездил на скоростном поезде."
+      }
+     ]
+    }
+   }
   }
  ],
  "quotes": [

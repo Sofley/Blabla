@@ -120,44 +120,72 @@ export function trace() {
 }
 
 // ---------------- sandbox ----------------
-const TEMPLATES = {
-  js: '// JavaScript — работает без интернета\nconst batches = [120, 250, 80, 300];\nlet total = 0;\nfor (const kg of batches) {\n  total += kg;\n}\nconsole.log(`Всего: ${total} кг`);\n',
-  py: '# Python — при первом запуске нужен интернет\nbatches = [120, 250, 80, 300]\ntotal = 0\nfor kg in batches:\n    total += kg\nprint(f"Всего: {total} кг")\n',
-  java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Milan Agro!");\n    }\n}\n',
-  cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, Milan Agro!\\n";\n    return 0;\n}\n',
+// Examples are shown next to the editor; the learner types the code himself.
+const EXAMPLES = {
+  js: [
+    ['Цикл: сумма партий', 'const batches = [120, 250, 80, 300];\nlet total = 0;\nfor (const kg of batches) {\n  total += kg;\n}\nconsole.log(`Всего: ${total} кг`);'],
+    ['Ввод и условие', 'const name = prompt("Как вас зовут?");\nconst kg = Number(prompt("Сколько кг в партии?"));\nif (kg >= 200) {\n  console.log(`${name}, большая партия: ${kg} кг`);\n} else {\n  console.log(`${name}, малая партия: ${kg} кг`);\n}'],
+    ['Функция', 'function cost(price, kg) {\n  return price * kg;\n}\nconsole.log("К оплате:", cost(2.5, 300), "$");'],
+  ],
+  py: [
+    ['Цикл: сумма партий', 'batches = [120, 250, 80, 300]\ntotal = 0\nfor kg in batches:\n    total += kg\nprint(f"Всего: {total} кг")'],
+    ['Ввод и условие', 'name = input("Как вас зовут? ")\nkg = int(input("Сколько кг в партии? "))\nif kg >= 200:\n    print(f"{name}, большая партия: {kg} кг")\nelse:\n    print(f"{name}, малая партия: {kg} кг")'],
+    ['Функция', 'def cost(price, kg):\n    return price * kg\n\nprint("К оплате:", cost(2.5, 300), "$")'],
+  ],
+  java: [
+    ['Цикл: сумма партий', 'public class Main {\n    public static void main(String[] args) {\n        int[] batches = {120, 250, 80, 300};\n        int total = 0;\n        for (int kg : batches) {\n            total += kg;\n        }\n        System.out.println("Всего: " + total + " кг");\n    }\n}'],
+    ['Ввод и условие', 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        System.out.print("Сколько кг в партии? ");\n        int kg = in.nextInt();\n        if (kg >= 200) {\n            System.out.println("Большая партия: " + kg + " кг");\n        } else {\n            System.out.println("Малая партия: " + kg + " кг");\n        }\n    }\n}'],
+    ['Функция', 'public class Main {\n    static double cost(double price, int kg) {\n        return price * kg;\n    }\n\n    public static void main(String[] args) {\n        System.out.println("К оплате: " + cost(2.5, 300) + " $");\n    }\n}'],
+  ],
+  cpp: [
+    ['Цикл: сумма партий', '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> batches = {120, 250, 80, 300};\n    int total = 0;\n    for (int kg : batches) {\n        total += kg;\n    }\n    std::cout << "Всего: " << total << " кг\\n";\n    return 0;\n}'],
+    ['Ввод и условие', '#include <iostream>\n\nint main() {\n    int kg;\n    std::cout << "Сколько кг в партии? ";\n    std::cin >> kg;\n    if (kg >= 200) {\n        std::cout << "Большая партия: " << kg << " кг\\n";\n    } else {\n        std::cout << "Малая партия: " << kg << " кг\\n";\n    }\n    return 0;\n}'],
+    ['Функция', '#include <iostream>\n\ndouble cost(double price, int kg) {\n    return price * kg;\n}\n\nint main() {\n    std::cout << "К оплате: " << cost(2.5, 300) << " $\\n";\n    return 0;\n}'],
+  ],
 };
+const COMMENT = { js: '//', py: '#', java: '//', cpp: '//' };
 let out = [];
 let running = false;
+const SB = { ex: 0, showEx: true };
 export function sandbox(params) {
   const lang = ['js', 'py', 'java', 'cpp'].includes(params[0]) ? params[0] : state.sandbox.lang || 'js';
   const day = Number(params[1]) || 0;
   state.sandbox.lang = lang;
   const c = getContent();
   const task = day ? c.it.find((x) => x.d === day) : null;
-  const key = `code_${lang}`;
-  let code = state.sandbox[key];
-  if (!code) code = TEMPLATES[lang];
-  if (task && !state.sandbox[`${key}_${day}`]) code = (lang === 'py' || lang === 'js' ? `${lang === 'py' ? '#' : '//'} День ${day}: ${task.title}\n${lang === 'py' ? '#' : '//'} ${task.task}\n\n` : '') + TEMPLATES[lang];
-  if (task && state.sandbox[`${key}_${day}`]) code = state.sandbox[`${key}_${day}`];
+  const key = task ? `code_${lang}_${day}` : `code_${lang}`;
+  const cm = COMMENT[lang];
+  const code = state.sandbox[key] ?? (task ? `${cm} День ${day}: ${task.title}\n${cm} ${task.task}\n${cm} Напишите решение ниже — пример есть над редактором.\n\n` : `${cm} Напишите код здесь. Пример — над редактором.\n\n`);
   const canRun = lang === 'js' || lang === 'py';
+  const ex = EXAMPLES[lang][Math.min(SB.ex, EXAMPLES[lang].length - 1)];
   const html = `<div class="stack" style="max-width:720px;margin:0 auto">
-    ${header('Песочница', task ? `#itday/${day}` : '#it', `<span class="small muted">${task ? `День ${day}: ${esc(task.title)}` : 'Пишите код и запускайте'}</span>`)}
+    ${header('Песочница', task ? `#itday/${day}` : '#it', `<span class="small muted">${task ? `День ${day}: ${esc(task.title)}` : 'Смотрите пример и пишите код сами'}</span>`)}
     <div class="seg" style="grid-template-columns:repeat(4,1fr)">${PL.map(([k, l]) => `<button data-act="lang" data-v="${k}" class="${lang === k ? 'on' : ''}">${l === 'JavaScript' ? 'JS' : l}</button>`).join('')}</div>
-    <textarea class="editor" id="ed" data-in="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код">${esc(code)}</textarea>
-    ${canRun ? `<div class="row"><button class="btn" data-act="check">Синтаксис</button><button class="btn primary grow" data-act="run" ${running ? 'disabled' : ''}>${running ? 'Выполняется…' : esc(t('run'))}</button><button class="btn" data-act="clear">Очистить</button></div>`
-      : `<div class="card small" style="line-height:1.45">Запуск ${lang === 'java' ? 'Java' : 'C++'} прямо на телефоне появится в следующих версиях через сервер. Пока пишите код здесь — он сохраняется, — а работу программы смотрите в «Коде по шагам» или запускайте на компьютере.</div>`}
-    <div class="out" id="out" aria-live="polite">${out.length ? out.map(([tp, tx]) => `<div class="${tp === 'err' ? 'err' : ''}">${esc(tx)}</div>`).join('') : '<span style="color:#7F85A3">Вывод программы</span>'}</div>
+    <div class="card stack-s" style="padding:12px">
+      <div class="between"><span class="label">Пример</span><button class="btn small" data-act="toggleEx">${SB.showEx ? 'Скрыть' : 'Показать'}</button></div>
+      ${SB.showEx ? `<div class="row wrap">${EXAMPLES[lang].map(([title], i) => `<button class="chip ${i === SB.ex ? 'on' : ''}" data-act="ex" data-n="${i}">${esc(title)}</button>`).join('')}</div>
+      <pre class="example">${esc(ex[1])}</pre>
+      <span class="tiny muted">Наберите код сами в редакторе ниже — так он запоминается. Меняйте числа и тексты, смотрите, что выйдет.</span>` : ''}
+    </div>
+    <textarea class="editor" id="ed" data-in="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Ваш код">${esc(code)}</textarea>
+    ${canRun ? `<label class="field small">Ввод данных для ${lang === 'js' ? 'prompt()' : 'input()'} — каждая строка — один ответ<textarea id="stdin" data-in="stdin" rows="2" placeholder="Например:\nАли\n250" style="min-height:64px;font-family:var(--mono)">${esc(state.sandbox.stdin || '')}</textarea></label>
+      <div class="row"><button class="btn" data-act="check">Синтаксис</button><button class="btn primary grow" data-act="run" ${running ? 'disabled' : ''}>${running ? 'Выполняется…' : esc(t('run'))}</button><button class="btn" data-act="clear">Очистить</button></div>`
+      : `<div class="card small" style="line-height:1.45">Запуск ${lang === 'java' ? 'Java' : 'C++'} на телефоне пока недоступен: для него нужен компилятор. Пишите код здесь — он сохраняется, — разбирайте его в «Коде по шагам» или запускайте на компьютере. Ту же задачу запустите на JavaScript или Python.</div>`}
+    <span class="label">Консоль</span>
+    <div class="out" id="out" aria-live="polite">${out.length ? out.map(([tp, tx]) => `<div class="${tp === 'err' ? 'err' : tp === 'in' ? 'in' : ''}">${esc(tx)}</div>`).join('') : '<span style="color:#7F85A3">Здесь появится результат программы</span>'}</div>
     ${lang === 'py' && !pythonLoaded() ? '<span class="tiny muted">Python загружается из интернета при первом запуске (~12 МБ). JavaScript работает и без сети.</span>' : ''}
-    ${lang === 'js' ? '<span class="tiny muted">Ввод с клавиатуры (prompt) в песочнице отключён — задайте данные в переменных.</span>' : ''}
   </div>`;
-  const saveCode = (v) => { state.sandbox[task ? `${key}_${day}` : key] = v; save(); };
+  const saveCode = (v) => { state.sandbox[key] = v; save(); };
   const print = (type, text) => {
     out.push([type, text]);
     const el = document.getElementById('out');
-    if (el) el.innerHTML = out.map(([tp, tx]) => `<div class="${tp === 'err' ? 'err' : ''}">${esc(tx)}</div>`).join('');
+    if (el) el.innerHTML = out.map(([tp, tx]) => `<div class="${tp === 'err' ? 'err' : tp === 'in' ? 'in' : ''}">${esc(tx)}</div>`).join('');
   };
+  const stdin = () => (document.getElementById('stdin') ? document.getElementById('stdin').value : '');
   screen('sandbox', html, {
-    lang: (el) => { out = []; location.hash = `#sandbox/${el.dataset.v}${day ? '/' + day : ''}`; },
+    lang: (el) => { out = []; SB.ex = 0; location.hash = `#sandbox/${el.dataset.v}${day ? '/' + day : ''}`; },
+    ex: (el) => { SB.ex = Number(el.dataset.n); rerender(); },
+    toggleEx: () => { SB.showEx = !SB.showEx; rerender(); },
     clear: () => { out = []; rerender(); },
     check: () => {
       const v = document.getElementById('ed').value;
@@ -167,26 +195,28 @@ export function sandbox(params) {
     run: async () => {
       const v = document.getElementById('ed').value;
       saveCode(v);
+      const input = stdin();
       out = [];
       running = true;
       rerender();
       if (lang === 'js') {
         const err = checkJsSyntax(v);
         if (err) print('err', err);
-        else await runJs(v, print);
+        else await runJs(v, print, 5000, input);
       } else {
-        await runPython(v, print);
+        await runPython(v, print, input);
       }
       running = false;
-      if (!out.length) out.push(['log', '(программа ничего не вывела)']);
+      if (!out.length) out.push(['log', '(программа ничего не вывела — добавьте console.log или print)']);
       rerender();
     },
   }, {
     code: (el) => { clearTimeout(sandbox.t); sandbox.t = setTimeout(() => saveCode(el.value), 400); },
+    stdin: (el) => { state.sandbox.stdin = el.value; clearTimeout(sandbox.s); sandbox.s = setTimeout(save, 400); },
   }, { tab: 'it', keepScroll: true });
   const ed = document.getElementById('ed');
   ed.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText('  ', s, ed.selectionEnd, 'end'); }
+    if (e.key === 'Tab') { e.preventDefault(); const st = ed.selectionStart; ed.setRangeText('  ', st, ed.selectionEnd, 'end'); }
   });
 }
 
@@ -264,9 +294,22 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
   document.body.classList.toggle("dark");
 });`,
 };
-const PRJ = { tab: 'html', open: false };
+// New projects start almost empty: the learner writes the site himself,
+// looking at the sample ("Образец") for each file.
+const BLANK = {
+  html: '<!doctype html>\n<html lang="ru">\n<head>\n  <meta charset="utf-8">\n  <title>Моя визитка</title>\n</head>\n<body>\n  <!-- Шаг 1: напишите здесь заголовок, фото, разделы «Обо мне», «Услуги», «Контакты». Подсмотрите в «Образце». -->\n\n</body>\n</html>\n',
+  css: '/* Шаг 7: стили. Начните с body { font-family: system-ui; } и смотрите «Образец». */\n',
+  js: '// Шаги 2–6 и 11: текст из переменных, приветствие, списки, контакты, тёмная тема.\n// Пишите код здесь, «Образец» — подсказка.\n',
+};
+const PRJ = { tab: 'html', open: false, sample: false, full: false };
+let consoleLines = [];
 function previewDoc(code, withShim = true) {
   const shim = `<script>try{localStorage.getItem('x')}catch(e){const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})}
+(function(){var send=function(t,a){try{parent.postMessage({lcConsole:1,type:t,text:Array.prototype.map.call(a,function(x){if(typeof x==='string')return x;try{return JSON.stringify(x)}catch(e){return String(x)}}).join(' ')},'*')}catch(e){}};
+['log','info','warn'].forEach(function(k){var o=console[k];console[k]=function(){send('log',arguments);o&&o.apply(console,arguments)}});
+var oe=console.error;console.error=function(){send('err',arguments);oe&&oe.apply(console,arguments)};
+window.addEventListener('error',function(e){if(e.message)send('err',[e.message+(e.lineno?' (строка '+e.lineno+')':'')])});
+window.alert=function(m){send('log',['alert: '+m])};})();
 document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.ph){t.dataset.ph=1;t.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#c7d2fe"/><text x="60" y="66" font-size="14" text-anchor="middle" fill="#312e81" font-family="sans-serif">фото</text></svg>')}},true);<\/script>`;
   const js = code.js.replace(/<\/script/gi, '<\\/script');
   let html = code.html.replace(/<link[^>]+href=["']style\.css["'][^>]*>/i, '').replace(/<script[^>]+src=["']script\.js["'][^>]*><\/script>/i, '');
@@ -275,27 +318,53 @@ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `<script>${js}<\/script></body>`) : `${html}<script>${js}<\/script>`;
   return html;
 }
+const sameCode = (a, b) => a && b && a.html === b.html && a.css === b.css && a.js === b.js;
+function renderConsole() {
+  const el = document.getElementById('pcons');
+  if (el) el.innerHTML = consoleLines.length ? consoleLines.map(([tp, tx]) => `<div class="${tp === 'err' ? 'err' : ''}">${esc(tx)}</div>`).join('') : '<span style="color:#7F85A3">console.log и ошибки вашего сайта появятся здесь</span>';
+}
+window.addEventListener('message', (e) => {
+  const pv = document.getElementById('pv');
+  if (!pv || e.source !== pv.contentWindow || !e.data || !e.data.lcConsole) return;
+  consoleLines.push([e.data.type, e.data.text]);
+  if (consoleLines.length > 200) consoleLines.shift();
+  renderConsole();
+});
 export function project() {
   const c = getContent();
-  if (!state.code) state.code = { ...STARTER };
+  // An untouched sample from version 1.0 becomes a blank project.
+  if (!state.code || sameCode(state.code, STARTER)) { state.code = { ...BLANK }; save(); }
   const code = state.code;
   const done = c.project.filter((p) => state.project[p.n]).length;
   const html = `<div class="stack" style="max-width:760px;margin:0 auto">
-    ${header('Проект: сайт-визитка', '#it', `<span class="small muted">JavaScript · шагов выполнено: ${done} из ${c.project.length}</span>`)}
+    ${header('Проект: сайт-визитка', '#it', `<span class="small muted">Пишете сами · шагов выполнено: ${done} из ${c.project.length}</span>`)}
     <details class="card" id="steps" ${PRJ.open ? 'open' : ''}><summary class="between"><span class="h3">Шаги проекта</span>${ICON.chev}</summary>
       <div style="margin-top:8px">${c.project.map((p) => `<label class="check ${state.project[p.n] ? 'done' : ''}"><input type="checkbox" data-ch="step" data-n="${p.n}" ${state.project[p.n] ? 'checked' : ''}><span class="grow"><div class="t">Шаг ${p.n} (день ${p.day}). ${esc(p.title)}</div><div class="s">${esc(p.task)}</div><div class="s" style="color:var(--warn)">Подсказка: ${esc(p.hint)}</div></span></label>`).join('')}</div>
     </details>
     <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['html', 'index.html'], ['css', 'style.css'], ['js', 'script.js']].map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${PRJ.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <textarea class="editor" id="ped" data-in="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код ${PRJ.tab}">${esc(code[PRJ.tab])}</textarea>
-    <div class="row"><button class="btn primary grow" data-act="run">${esc(t('run'))}</button><button class="btn" data-act="copy">Копировать сайт</button><button class="btn" data-act="reset">Образец</button></div>
-    <span class="label">Живой предпросмотр</span>
-    <iframe class="preview" id="pv" sandbox="allow-scripts" title="Предпросмотр сайта"></iframe>
-    <span class="tiny muted">Ваши фото подключатся на настоящем сайте; здесь вместо них заглушка.</span>
+    <div class="card stack-s" style="padding:12px">
+      <div class="between"><span class="label">Образец: ${PRJ.tab === 'html' ? 'index.html' : PRJ.tab === 'css' ? 'style.css' : 'script.js'}</span><button class="btn small" data-act="sample">${PRJ.sample ? 'Скрыть' : 'Показать'}</button></div>
+      ${PRJ.sample ? `<pre class="example" style="max-height:260px">${esc(STARTER[PRJ.tab])}</pre><span class="tiny muted">Наберите похожий код в редакторе ниже со своим именем, текстом и контактами.</span>` : '<span class="tiny muted">Подсмотрите, как написать этот файл, а потом наберите свой вариант.</span>'}
+    </div>
+    <textarea class="editor" id="ped" data-in="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Ваш код ${PRJ.tab}">${esc(code[PRJ.tab])}</textarea>
+    <button class="btn primary" data-act="run">${esc(t('run'))}</button>
+    <div class="btns"><button class="btn" data-act="full">На весь экран</button><button class="btn" data-act="copy">Копировать код</button></div>
+    <span class="label">Ваш сайт</span>
+    <div class="pv-wrap ${PRJ.full ? 'full' : ''}" id="pvwrap">
+      ${PRJ.full ? '<button class="btn small pv-close" data-act="full">Закрыть</button>' : ''}
+      <iframe class="preview" id="pv" sandbox="allow-scripts" title="Предпросмотр сайта"></iframe>
+    </div>
+    <span class="label">Консоль сайта</span>
+    <div class="out" id="pcons" aria-live="polite"></div>
+    <div class="row"><button class="btn small" data-act="clearFile">Очистить ${PRJ.tab === 'html' ? 'index.html' : PRJ.tab === 'css' ? 'style.css' : 'script.js'}</button><span class="tiny muted grow">Фото подключатся на настоящем сайте; здесь вместо них заглушка.</span></div>
   </div>`;
+  const run = () => { consoleLines = []; renderConsole(); document.getElementById('pv').srcdoc = previewDoc(state.code); };
   screen('project', html, {
     tab: (el) => { PRJ.tab = el.dataset.v; rerender(); },
-    run: () => { document.getElementById('pv').srcdoc = previewDoc(state.code); },
-    reset: () => { if (confirm('Вернуть образец кода? Ваши изменения в этом проекте пропадут.')) { state.code = { ...STARTER }; save(); rerender(); } },
+    sample: () => { PRJ.sample = !PRJ.sample; rerender(); },
+    run: () => { save(); run(); toast('Сайт обновлён'); },
+    full: () => { PRJ.full = !PRJ.full; rerender(); },
+    clearFile: () => { if (confirm('Очистить этот файл? Ваш код в нём пропадёт.')) { state.code[PRJ.tab] = BLANK[PRJ.tab]; save(); rerender(); } },
     copy: async () => {
       try { await navigator.clipboard.writeText(previewDoc(state.code, false)); toast('Код сайта скопирован'); }
       catch (_) { toast('Не удалось скопировать'); }
@@ -304,11 +373,11 @@ export function project() {
   }, {
     code: (el) => { state.code[PRJ.tab] = el.value; clearTimeout(project.t); project.t = setTimeout(save, 400); },
   }, { tab: 'it', keepScroll: true });
-  document.getElementById('pv').srcdoc = previewDoc(code);
+  run();
   document.getElementById('steps').addEventListener('toggle', (e) => { PRJ.open = e.target.open; });
   const ed = document.getElementById('ped');
   ed.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText('  ', s, ed.selectionEnd, 'end'); }
+    if (e.key === 'Tab') { e.preventDefault(); const st = ed.selectionStart; ed.setRangeText('  ', st, ed.selectionEnd, 'end'); }
   });
 }
 
