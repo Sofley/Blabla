@@ -70,7 +70,7 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           pip install -q piper-tts==1.8.0
           python tools/voices.py .voices 2>&1 | tee voices.log
-          M=$(tail -n 8 voices.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          M=$(grep -v "  failed:" voices.log | tail -n 20 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::notice title=voices::$M"
 
       - name: Install and sync

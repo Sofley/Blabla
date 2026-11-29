@@ -7,6 +7,7 @@ phone's own speech engine for anything missing.
 
 The hash must match speechKey() in www/js/services.js.
 """
+import io
 import json
 import pathlib
 import re
@@ -72,6 +73,20 @@ def collect(content: dict) -> dict:
     return items
 
 
+PROBE = {"en": "Hello.", "tr": "Merhaba.", "ar": "مرحبا.", "zh": "你好。"}
+
+
+def produces_audio(voice, text):
+    buf = io.BytesIO()
+    try:
+        with wave.open(buf, "wb") as wf:
+            voice.synthesize_wav(text, wf)
+        return len(buf.getvalue()) > 1000
+    except Exception as e:
+        print(f"    probe failed: {e}")
+        return False
+
+
 def load_voice(lang):
     from piper import PiperVoice
     from piper.download_voices import download_voice
@@ -81,9 +96,13 @@ def load_voice(lang):
         try:
             download_voice(name, MODELS)
             voice = PiperVoice.load(MODELS / f"{name}.onnx", download_dir=MODELS)
-            return name, voice
         except Exception as e:  # try the next candidate
             print(f"  {name}: {e}")
+            continue
+        if produces_audio(voice, PROBE[lang]):
+            print(f"  using {name}")
+            return name, voice
+        print(f"  {name}: no audio, trying the next voice")
     return None, None
 
 
