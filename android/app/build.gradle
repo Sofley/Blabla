@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+def lcVersionCode = (project.findProperty('lcVersionCode') ?: '1').toString().toInteger()
+def lcVersionName = (project.findProperty('lcVersionName') ?: '1.0.0').toString()
+
 android {
     namespace = "com.sofley.linguacode"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +10,8 @@ android {
         applicationId "com.sofley.linguacode"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (project.findProperty('lcVersionCode') ?: '1') as Integer
-        versionName (project.findProperty('lcVersionName') ?: '1.0.0')
+        versionCode lcVersionCode
+        versionName lcVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,11 +19,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    signingConfigs {
-        release {
-            def ks = System.getenv('LC_KEYSTORE')
-            if (ks && file(ks).exists()) {
-                storeFile file(ks)
+    def lcKeystore = System.getenv('LC_KEYSTORE')
+    if (lcKeystore) {
+        signingConfigs {
+            release {
+                storeFile file(lcKeystore)
                 storePassword System.getenv('LC_STORE_PASSWORD')
                 keyAlias System.getenv('LC_KEY_ALIAS')
                 keyPassword System.getenv('LC_KEY_PASSWORD')
@@ -29,7 +32,7 @@ android {
     }
     buildTypes {
         release {
-            if (System.getenv('LC_KEYSTORE')) signingConfig signingConfigs.release
+            if (lcKeystore) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

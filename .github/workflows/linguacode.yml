@@ -89,10 +89,10 @@ jobs:
           ARGS="-PlcVersionName=${{ steps.v.outputs.version }} -PlcVersionCode=${{ steps.v.outputs.code }}"
           mkdir -p ../dist
           if [ "$LC_DEBUG" = "1" ]; then
-            ./gradlew --no-daemon assembleDebug $ARGS 2>&1 | tee ../build.log
+            ./gradlew --no-daemon assembleDebug --stacktrace $ARGS 2>&1 | tee ../build.log
             cp app/build/outputs/apk/debug/app-debug.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
           else
-            ./gradlew --no-daemon assembleRelease $ARGS 2>&1 | tee ../build.log
+            ./gradlew --no-daemon assembleRelease --stacktrace $ARGS 2>&1 | tee ../build.log
             cp app/build/outputs/apk/release/app-release.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
           fi
           "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs ../dist/*.apk | head -5 || true
@@ -123,6 +123,7 @@ jobs:
           echo "::error::Failed step outcomes: java=${{ steps.java.outcome }} node=${{ steps.node.outcome }} version=${{ steps.v.outputs.version }} sync=${{ steps.sync.outcome }} sign=${{ steps.sign.outcome }} build=${{ steps.build.outcome }}"
           for f in sync.log build.log; do
             [ -f "$f" ] || continue
-            M=$( (grep -A12 "What went wrong" "$f" || tail -n 25 "$f") | head -c 3000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            M=$( (grep -B6 -A6 "What went wrong" "$f" || tail -n 25 "$f") | head -c 3000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=$f::$M"
+            C=$(grep -m8 "Caused by" "$f" | head -c 2000 | awk '{printf "%s%%0A", $0}'); [ -n "$C" ] && echo "::error title=cause::$C" || true
           done
