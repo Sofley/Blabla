@@ -1,0 +1,7 @@
+{
+  "appId": "com.sofley.linguacode",
+  "appName": "LinguaCode",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#11131F" },
+  "plugins": { "SystemBars": { "insetsHandling": "css" } }
+}

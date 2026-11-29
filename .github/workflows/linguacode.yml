@@ -1,0 +1,93 @@
+name: LinguaCode APK
+
+on:
+  push:
+    tags: ['lc-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Version from tag
+        id: v
+        run: |
+          REF="${GITHUB_REF_NAME}"
+          case "$REF" in lc-v*) VER="${REF#lc-v}" ;; *) VER="0.0.0-dev" ;; esac
+          IFS=. read -r MA MI PA <<< "${VER%%-*}"
+          CODE=$(( ${MA:-0} * 10000 + ${MI:-0} * 100 + ${PA:-0} ))
+          if [ "$CODE" -lt 1 ]; then CODE=1; fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "window.LC_VERSION = \"$VER\";" > www/js/version.js
+
+      - name: Install and sync
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Signing key
+        env:
+          LC_B64: ${{ secrets.LC_KEYSTORE_BASE64 }}
+          LC_PASS: ${{ secrets.LC_KEYSTORE_PASSWORD }}
+          LC_ALIAS: ${{ secrets.LC_KEY_ALIAS }}
+          NX_B64: ${{ secrets.NEXUS_KEYSTORE_BASE64 }}
+          NX_STORE: ${{ secrets.NEXUS_STORE_PASSWORD }}
+          NX_KEY: ${{ secrets.NEXUS_KEY_PASSWORD }}
+          NX_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+        run: |
+          KS="$RUNNER_TEMP/release.jks"
+          if [ -n "$LC_B64" ]; then
+            echo "$LC_B64" | base64 -d > "$KS"
+            { echo "LC_STORE_PASSWORD=$LC_PASS"; echo "LC_KEY_PASSWORD=$LC_PASS"; echo "LC_KEY_ALIAS=$LC_ALIAS"; echo "SIGNED_WITH=LC key"; } >> "$GITHUB_ENV"
+          elif [ -n "$NX_B64" ]; then
+            echo "$NX_B64" | base64 -d > "$KS"
+            { echo "LC_STORE_PASSWORD=$NX_STORE"; echo "LC_KEY_PASSWORD=$NX_KEY"; echo "LC_KEY_ALIAS=$NX_ALIAS"; echo "SIGNED_WITH=NEXUS key"; } >> "$GITHUB_ENV"
+          else
+            echo "::error::No signing key. Add repository secrets LC_KEYSTORE_BASE64, LC_KEYSTORE_PASSWORD, LC_KEY_ALIAS."
+            exit 1
+          fi
+          echo "LC_KEYSTORE=$KS" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PlcVersionName=${{ steps.v.outputs.version }} -PlcVersionCode=${{ steps.v.outputs.code }}
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs ../dist/*.apk | head -5 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinguaCode-${{ steps.v.outputs.version }}
+          path: dist/*.apk
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/lc-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LinguaCode ${{ steps.v.outputs.version }}
+          files: dist/*.apk
+          make_latest: false
+          body: |
+            LinguaCode ${{ steps.v.outputs.version }} — Android APK.
+            Установка: скачайте файл .apk ниже и откройте на телефоне.
+            Подпись: ${{ env.SIGNED_WITH }}. Обновления ставятся поверх старой версии, прогресс сохраняется.

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LinguaCode</string>
+    <string name="title_activity_main">LinguaCode</string>
+    <string name="package_name">com.sofley.linguacode</string>
+    <string name="custom_url_scheme">com.sofley.linguacode</string>
+</resources>
