@@ -41,7 +41,8 @@ export function settings() {
     </div>
     <a class="card link between" href="#themes"><span><span class="h3">${esc(t('themes'))}</span><br><span class="small muted">IT, арабский, китайский, узбекский, турецкий, английский</span></span>${ICON.chev}</a>
     <div class="stack-s"><span class="small muted" style="font-weight:600">${esc(t('theme'))}</span>
-      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]].map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${s.theme === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]].map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${s.theme === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+      <span class="tiny muted" style="line-height:1.4">${s.theme === 'auto' ? 'Текст сам становится светлым на тёмном фоне и тёмным на светлом.' : 'Если фон не подходит к теме, он слегка приглушается, чтобы текст читался.'}</span></div>
     <div class="card" style="padding:4px 16px"><div class="label" style="padding:10px 0 2px">${esc(t('widgets'))}</div>
       ${WIDGETS.map(([k, l, sub]) => `<div class="between" style="min-height:52px;border-top:1px solid var(--line)"><span><b style="font-size:15px">${esc(l)}</b><br><span class="tiny muted">${esc(sub)}</span></span><button class="switch" data-act="widget" data-k="${k}" aria-pressed="${s.widgets[k] ? 'true' : 'false'}" aria-label="${esc(l)}"></button></div>`).join('')}
     </div>

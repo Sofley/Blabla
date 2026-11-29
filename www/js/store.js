@@ -11,7 +11,7 @@ export const INTERVALS = [1, 2, 4, 7, 14, 30];
 const DEFAULTS = {
   profile: null,
   settings: {
-    bg: 0, theme: 'light', ui: 'ru', br: 0, op: 92, blur: 0,
+    bg: 0, theme: 'auto', ui: 'ru', br: 0, op: 92, blur: 0,
     bgPhoto: null, themeBg: 'none', autoTheme: true,
     widgets: { streak: true, word: true, plan: true, code: true, safe: true },
   },
@@ -28,6 +28,7 @@ const DEFAULTS = {
   project: {},   // "4": true
   code: null,    // project code { html, css, js }
   sandbox: { lang: 'js', js: null, py: null },
+  scratch: null, // { prog: [...blocks], done: { conceptId: true } }
   update: { app: null, checkedAt: 0, contentCheckedAt: 0 },
 };
 
@@ -115,6 +116,8 @@ export function currentAccountId() { return activeId; }
 
 function loadInto(id) {
   const data = merge(DEFAULTS, readJSON(userKey(id), {}));
+  // 1.1.2: text colour follows the background by default.
+  if (!data.settings.lookV2) { if (data.settings.theme === 'light') data.settings.theme = 'auto'; data.settings.lookV2 = true; }
   if (data.profile && !data.profile.status) Object.assign(data.profile, { status: 'Учусь каждый день', statusColor: '#15803D' });
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, data);

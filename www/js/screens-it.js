@@ -13,6 +13,9 @@ export function it() {
   const weeks = Array.from({ length: 9 }, (_, i) => i + 1);
   const html = `${header('IT: 60 дней', '', '<span class="small muted">Одна тема — одна задача на 4 языках</span>')}
   <div class="stack" style="max-width:640px;margin:0 auto">
+    <a class="card link row" href="#scratch/learn" style="gap:14px;background:linear-gradient(135deg,#FEF3C7,#E0E7FF);color:#1E1B4B">
+      <span style="font-size:34px" aria-hidden="true">🧩</span>
+      <span class="grow"><span class="h3" style="color:#1E1B4B">Scratch для детей</span><br><span class="small" style="color:#3730A3">Программы из блоков: робот на сцене, голосовые объяснения, мини-студия</span></span>${ICON.chev}</a>
     <div class="grid2">
       <a class="btn" href="#sandbox">Песочница</a>
       <a class="btn" href="#trace">Код по шагам</a>

@@ -6,13 +6,14 @@ import { checkApp, checkContent } from './services.js';
 import * as lang from './screens-lang.js';
 import * as itScreens from './screens-it.js';
 import * as me from './screens-me.js';
+import { scratch } from './scratch.js';
 
 const ROUTES = {
   splash: lang.splash, login: lang.login, home: lang.home, plan: lang.plan, lesson: lang.lesson,
   review: lang.review, tests: lang.tests, test: lang.test,
   it: itScreens.it, itday: itScreens.itday, trace: itScreens.trace, sandbox: itScreens.sandbox,
   project: itScreens.project, security: itScreens.security,
-  settings: me.settings, themes: me.themes, avatars: me.avatars, profile: me.profile, export: me.exportScreen,
+  settings: me.settings, themes: me.themes, avatars: me.avatars, profile: me.profile, export: me.exportScreen, scratch,
 };
 
 function route() {

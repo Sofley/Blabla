@@ -6,7 +6,7 @@ content.json from GitHub and use it without a new APK.
 import json
 import pathlib
 
-VERSION = 2
+VERSION = 3
 
 def w(ru, uz, en, tr, ar, arT, zh, zhT, note=""):
     return {"ru": ru, "uz": uz, "en": en, "tr": tr, "ar": ar, "arT": arT, "zh": zh, "zhT": zhT, "note": note}
@@ -338,7 +338,7 @@ content = {
 
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from content_extra import USES, GRAMMAR  # noqa: E402
+from content_extra import USES, GRAMMAR, SCRATCH  # noqa: E402
 
 KEYS = ("ru", "uz", "en", "tr", "ar", "arT", "zh", "zhT")
 matched = 0
@@ -351,6 +351,7 @@ for wk in content["weeks"]:
                 x["use"] = {"c": dict(zip(KEYS, c)), "f": dict(zip(KEYS, f))}
                 matched += 1
 assert matched == len(USES), f"examples matched {matched} of {len(USES)}"
+content["scratch"] = SCRATCH
 
 out = pathlib.Path(__file__).resolve().parent.parent / "www" / "data" / "content.json"
 out.parent.mkdir(parents=True, exist_ok=True)

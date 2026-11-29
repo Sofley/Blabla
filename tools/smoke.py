@@ -193,6 +193,52 @@ async def main():
         await visit("#it", "22-it")
         await visit("#itday/9", "23-itday")
         await visit("#trace", "24-trace")
+
+        # --- Scratch
+        await visit("#scratch/learn", "25-scratch-learn", 800)
+        await pg.click("[data-act=sDemo][data-n='1']")
+        await pg.wait_for_timeout(4000)
+        await shot("26-scratch-square")
+        st = await pg.evaluate("(async () => { const m = await import('./js/scratch.js'); return 1; })()")
+        await pg.click("[data-act=sTab][data-v=studio]")
+        await pg.wait_for_timeout(300)
+        await pg.click("[data-act=sClear]") if False else None
+        await pg.evaluate("window.confirm = () => true")
+        await pg.click("[data-act=sClear]")
+        await pg.click("[data-act=sAdd][data-v=move]")
+        await pg.click("[data-act=sCat][data-v=control]")
+        await pg.click("[data-act=sAdd][data-v=repeat]")
+        await pg.click("[data-act=sCat][data-v=motion]")
+        await pg.click("[data-act=sAdd][data-v=turnR]")
+        await pg.click("[data-act=sAdd][data-v=move]")
+        await pg.fill("[data-in=sArg][data-path='0'][data-k=n]", "50")
+        await pg.click("[data-act=sRun]")
+        await pg.wait_for_timeout(2500)
+        await pg.click("[data-act=sCode]")
+        await pg.wait_for_timeout(300)
+        code = await pg.inner_text("pre.example")
+        if "for (let i = 0; i < 4; i++)" not in code or "move(50)" not in code:
+            errors.append(f"scratch code view: {code!r}")
+        await shot("27-scratch-studio", True)
+
+        # --- contrast: dark background -> light text automatically
+        await visit("#settings", "28")
+        await pg.click("[data-act=theme][data-v=auto]")
+        await pg.click("[data-act=bg][data-v='5']")
+        await pg.wait_for_timeout(200)
+        if not await pg.evaluate("document.documentElement.classList.contains('dark')"):
+            errors.append("auto theme did not switch to light text on dark background")
+        await pg.click("[data-act=bg][data-v='0']")
+        await pg.wait_for_timeout(200)
+        if await pg.evaluate("document.documentElement.classList.contains('dark')"):
+            errors.append("auto theme kept light text on light background")
+        await pg.click("[data-act=theme][data-v=light]")
+        await pg.click("[data-act=bg][data-v='5']")
+        await pg.wait_for_timeout(200)
+        if not await pg.evaluate("document.documentElement.classList.contains('veil-light')"):
+            errors.append("forced light theme on dark bg has no veil")
+        await shot("29-veil")
+        await pg.click("[data-act=theme][data-v=auto]")
         await b.close()
     print("\n".join(errors) if errors else "OK: no errors")
 

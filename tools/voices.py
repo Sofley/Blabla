@@ -27,7 +27,11 @@ VOICES = {
     "tr": ["tr_TR-fahrettin-medium", "tr_TR-dfki-medium"],
     "ar": ["ar_JO-kareem-medium", "ar_JO-kareem-low"],
     "zh": ["zh_CN-xiao_ya-medium", "zh_CN-chaowen-medium", "zh_CN-huayan-medium"],
+    "ru": ["ru_RU-irina-medium", "ru_RU-dmitri-medium", "ru_RU-denis-medium"],
 }
+
+
+WORD_LANGS = ("en", "tr", "ar", "zh")
 
 
 def speech_text(text: str) -> str:
@@ -56,24 +60,30 @@ def collect(content: dict) -> dict:
             if t:
                 items[lang].add(t)
 
+    # Russian narration for the Scratch lessons only (word cards are not voiced in Russian).
+    sc = content.get("scratch") or {}
+    if sc:
+        items["ru"].add(speech_text(sc["intro"]["text"]))
+        for k in sc["concepts"]:
+            items["ru"].add(speech_text(k["text"]))
     for wk in content["weeks"]:
         for lang, g in (wk.get("gram") or {}).items():
             for e in g["ex"]:
                 add(lang, e["t"])
         for d in wk["days"]:
             for x in d["words"]:
-                for lang in VOICES:
+                for lang in WORD_LANGS:
                     add(lang, x.get(lang))
                 for e in (x.get("use") or {}).values():
-                    for lang in VOICES:
+                    for lang in WORD_LANGS:
                         add(lang, e.get(lang))
             for e in d.get("examples", []):
-                for lang in VOICES:
+                for lang in WORD_LANGS:
                     add(lang, e.get(lang))
     return items
 
 
-PROBE = {"en": "Hello.", "tr": "Merhaba.", "ar": "مرحبا.", "zh": "你好。"}
+PROBE = {"en": "Hello.", "tr": "Merhaba.", "ar": "مرحبا.", "zh": "你好。", "ru": "Привет."}
 
 
 def produces_audio(voice, text):

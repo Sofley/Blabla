@@ -213,3 +213,32 @@ pre.example { margin: 0; padding: 12px; border-radius: 12px; background: #11131F
 .pv-wrap.full { position: fixed; inset: 0; z-index: 60; background: #fff; padding-top: var(--top); }
 .pv-wrap.full .preview { width: 100%; height: 100%; border: 0; border-radius: 0; }
 .pv-close { position: absolute; right: 12px; top: calc(var(--top) + 8px); z-index: 2; }
+
+/* readable text over any background */
+html.veil-light #bg::after, html.veil-dark #bg::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+html.veil-light #bg::after { background: rgba(244, 245, 250, 0.62); }
+html.veil-dark #bg::after { background: rgba(10, 12, 26, 0.62); }
+
+/* Scratch studio */
+.stage3d { perspective: 900px; padding: 4px 2px 10px; }
+.stage3d canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; transform: rotateX(12deg); transform-origin: 50% 100%; box-shadow: 0 18px 30px -12px rgba(30, 27, 75, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.25); background: #E0F2FE; }
+.blocks { display: flex; flex-direction: column; gap: 4px; }
+.blk { --bc: #3B82F6; color: #fff; font-size: 14px; font-weight: 600; }
+.blk .bhead { background: var(--bc); border-radius: 10px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+.blk.hat .bhead { border-radius: 18px 18px 10px 10px; }
+.blk .flag { color: #4ADE80; font-size: 18px; text-shadow: 0 0 2px #14532D; }
+.blk.cblk .bhead { border-radius: 10px 10px 0 0; }
+.blk .bbody { border-left: 16px solid var(--bc); padding: 4px 0 4px 6px; display: flex; flex-direction: column; gap: 4px; min-height: 30px; }
+.blk .bfoot { background: var(--bc); height: 14px; border-radius: 0 0 10px 10px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+.blk.sel > .bhead, .blk.sel > .bfoot, .blk.sel > .bbody { outline: 3px solid #FACC15; outline-offset: -1px; }
+.blk .bin { width: auto; min-width: 2.4em; padding: 2px 8px; border-radius: 999px; border: 0; background: #fff; color: #111827; font: 600 14px var(--font); text-align: center; }
+.blk .bv { background: rgba(255, 255, 255, 0.92); color: #111827; border-radius: 999px; padding: 1px 8px; }
+.bempty { font-size: 12px; color: var(--muted); padding: 6px 4px; font-weight: 500; }
+.btools { margin-left: auto; display: flex; gap: 4px; }
+.btools button { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(0, 0, 0, 0.22); color: #fff; font-size: 15px; cursor: pointer; }
+.palette { gap: 8px; }
+.pal { all: unset; cursor: pointer; display: block; }
+.pal:active { transform: scale(0.97); }
+.blocks.mini .blk { font-size: 12.5px; }
+.blocks.mini .bhead { padding: 5px 8px; }
+.on-card { outline: 2px solid var(--accent); }
