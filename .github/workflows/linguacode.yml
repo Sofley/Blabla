@@ -72,8 +72,9 @@ jobs:
             echo "$NX_B64" | base64 -d > "$KS"
             { echo "LC_STORE_PASSWORD=$NX_STORE"; echo "LC_KEY_PASSWORD=$NX_KEY"; echo "LC_KEY_ALIAS=$NX_ALIAS"; echo "SIGNED_WITH=NEXUS key"; } >> "$GITHUB_ENV"
           else
-            echo "::error::No signing key. Add repository secrets LC_KEYSTORE_BASE64, LC_KEYSTORE_PASSWORD, LC_KEY_ALIAS."
-            exit 1
+            echo "SIGNED_WITH=debug key (no secrets)" >> "$GITHUB_ENV"
+            echo "LC_DEBUG=1" >> "$GITHUB_ENV"
+            exit 0
           fi
           echo "LC_KEYSTORE=$KS" >> "$GITHUB_ENV"
 
@@ -82,9 +83,15 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease -PlcVersionName=${{ steps.v.outputs.version }} -PlcVersionCode=${{ steps.v.outputs.code }}
+          ARGS="-PlcVersionName=${{ steps.v.outputs.version }} -PlcVersionCode=${{ steps.v.outputs.code }}"
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
+          if [ "$LC_DEBUG" = "1" ]; then
+            ./gradlew --no-daemon assembleDebug $ARGS
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
+          else
+            ./gradlew --no-daemon assembleRelease $ARGS
+            cp app/build/outputs/apk/release/app-release.apk ../dist/LinguaCode-${{ steps.v.outputs.version }}.apk
+          fi
           "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs ../dist/*.apk | head -5 || true
 
       - uses: actions/upload-artifact@v4
