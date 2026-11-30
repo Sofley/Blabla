@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds app/src/main/assets/www/index.html from web/kassa-calc.html (the same page as the web calculator).
+"""Builds app/src/main/assets/www/index.html from web/kassa.html (the same page as the web calculator).
 
 - wraps the page in a full HTML document (the web version gets this skeleton from claude.ai);
 - swaps CDN scripts and Google Fonts for the copies bundled in assets/www, so the app works offline.
@@ -7,7 +7,7 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-src = (ROOT / 'web' / 'kassa-calc.html').read_text(encoding='utf-8')
+src = (ROOT / 'web' / 'kassa.html').read_text(encoding='utf-8')
 www = ROOT / 'app' / 'src' / 'main' / 'assets' / 'www'
 
 src = re.sub(r'<link rel="preconnect"[^>]*>\n?', '', src)

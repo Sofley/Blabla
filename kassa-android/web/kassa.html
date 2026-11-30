@@ -1,0 +1,773 @@
+<title>Касса контрактов</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+/* Layout: phone-first single column; bottom bar with four screens: Главная, Контракт, Архив, Касса */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --line:#DCE2DD; --fg:#15201B; --muted:#5E6B64;
+  --accent:#0D6A5A; --accent-soft:#E2F0EC; --warn:#A8521A; --warn-soft:#F7E9DE; --bad:#B3261E; --good:#1E7A3C;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#161E1B; --line:#2A3631; --fg:#E4ECE7; --muted:#93A39B;
+  --accent:#4FC2A8; --accent-soft:#16302A; --warn:#E39A62; --warn-soft:#33251A; --bad:#F2867E; --good:#6FD08E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#161E1B; --line:#2A3631; --fg:#E4ECE7; --muted:#93A39B;
+  --accent:#4FC2A8; --accent-soft:#16302A; --warn:#E39A62; --warn-soft:#33251A; --bad:#F2867E; --good:#6FD08E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45}
+.wrap{max-width:600px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 104px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font-size:.8rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.kassa{background:var(--accent);color:var(--surface);border:0}
+.kassa .big{font-family:var(--mono);font-size:2rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kassa .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.kassa .after{font-size:.88rem;opacity:.92}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field>span{font-size:.75rem;color:var(--muted)}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input.num{text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:600 .92rem var(--sans);border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.sm{padding:6px 10px;font-size:.82rem;border-radius:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.close{background:var(--good);border-color:var(--good);color:var(--surface)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.x{padding:4px 0;width:2rem;color:var(--muted);border-color:transparent;background:transparent}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.active{border-left:5px solid var(--warn)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:.9rem}
+.kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.kv .b{font-weight:600}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.calc{font-family:var(--mono);font-size:.86rem;background:var(--bg);border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.line{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) 2rem;gap:6px;align-items:end}
+.line .res{grid-column:1/-1;font-family:var(--mono);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.line .res input{width:7rem;padding:5px 8px;font-size:.82rem}
+.sep{border-top:1px solid var(--line)}
+.list{display:flex;flex-direction:column}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.li:first-child{border-top:0}
+.li small{display:block;color:var(--muted);font-size:.76rem}
+.li .v{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.li.click{cursor:pointer}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kinds .btn{padding:8px 2px;font-size:.78rem}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.nav div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nav button{border:0;background:transparent;color:var(--muted);font:600 .8rem var(--sans);padding:8px 2px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.nav .badge{position:absolute;top:3px;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:9px;background:var(--warn);color:#fff;font-size:.68rem;display:grid;place-items:center;padding:0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:.88rem;z-index:30;max-width:90vw;text-align:center}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:var(--accent-soft);border-radius:10px;padding:10px}
+.confirm .field{flex:1;min-width:9rem}
+.confirm .grid2 .field,.confirm .grid3 .field{min-width:0}
+.iconpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.iconpick button{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--fg);font:600 .66rem var(--sans)}
+.iconpick button svg{width:100%;max-width:56px;aspect-ratio:1;border-radius:12px;display:block}
+.iconpick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="title">Касса</h1>
+    <button class="btn sm" id="setBtn" aria-expanded="false">Настройки</button>
+  </header>
+
+  <!-- SETTINGS -->
+  <section class="card" id="settings" hidden>
+    <div class="row"><h2>Ставки по умолчанию</h2><button class="btn sm" id="setClose">Закрыть</button></div>
+    <div class="note">Подставляются в каждый новый контракт. В самом контракте их можно поменять.</div>
+    <div class="grid3">
+      <label class="field"><span>Цена клиенту, $/кг брутто</span><input id="sPrice" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Растаможка, $/кг нетто</span><input id="sCustoms" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Авиаперевозка, $/кг брутто</span><input id="sAvia" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Айра (Аэро), $ за рейс</span><input id="sAero" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Погрузка, сум за место</span><input id="sLoad" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Сауд, $ в месяц</span><input id="sSaud" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Айрбилл, $ за 1</span><input id="sAirbill" class="num" inputmode="decimal"></label>
+    </div>
+    <div class="sep"></div>
+    <h2>Начальные остатки</h2>
+    <div class="note">Сколько было на дату начала учёта.</div>
+    <div class="grid3">
+      <label class="field"><span>Дата</span><input id="s0date" type="date"></label>
+      <label class="field"><span>Касса №1, $</span><input id="s0usd" class="num" inputmode="decimal"></label>
+      <label class="field"><span>Касса №1, сум</span><input id="s0uzs" class="num" inputmode="decimal"></label>
+      <label class="field"><span>№2 авиаперевозка, $</span><input id="s0avia" class="num" inputmode="decimal"></label>
+      <label class="field"><span>№2 Сауд, $</span><input id="s0saud" class="num" inputmode="decimal"></label>
+      <label class="field"><span>№2 Айрбилл, $</span><input id="s0air" class="num" inputmode="decimal"></label>
+      <label class="field"><span>№3 Аэро, $</span><input id="s0aero" class="num" inputmode="decimal"></label>
+    </div>
+    <div class="sep"></div>
+    <div id="iconSetWrap" hidden style="display:flex;flex-direction:column;gap:8px">
+      <h2>Иконка приложения</h2>
+      <div class="iconpick" id="iconPick"></div>
+      <div class="note">Иконка на главном экране сменится через несколько секунд. Виджеты при смене иконки иногда пропадают, тогда добавьте их заново.</div>
+      <div class="sep"></div>
+    </div>
+    <h2>Очистить данные</h2>
+    <div class="note">Удаляет все контракты, архив, расходы и кассы. Ставки остаются.</div>
+    <div class="actions"><button class="btn sm danger" id="wipe">Очистить все данные</button></div>
+    <div class="confirm" id="wipeAsk" hidden><span class="note">Точно удалить всё? Это нельзя отменить.</span><button class="btn sm danger" id="wipeYes">Да, удалить всё</button><button class="btn sm" id="wipeNo">Отмена</button></div>
+    <div class="sep"></div>
+    <h2>Резервная копия</h2>
+    <div class="actions"><button class="btn sm" id="bkOut">Выгрузить в файл</button><label class="btn sm">Загрузить из файла<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <div class="confirm" id="bkAsk" hidden><span class="note" id="bkInfo"></span><button class="btn sm danger" id="bkYes">Заменить мои данные</button><button class="btn sm" id="bkNo">Отмена</button></div>
+  </section>
+
+  <!-- HOME -->
+  <main id="v-home" class="view" style="display:flex;flex-direction:column;gap:12px">
+    <section class="card kassa">
+      <span class="lbl">Касса №1</span>
+      <span class="big" id="k1usd">0</span>
+      <span class="after" id="k1uzs" style="font-family:var(--mono);font-size:1.05rem"></span>
+    </section>
+    <section class="card" id="hStart" hidden style="border-left:5px solid var(--accent)">
+      <h2>С чего начать</h2>
+      <div class="note">Введите, сколько сейчас денег. Остальные начальные остатки — в «Настройках». Потом «+ Новый контракт».</div>
+      <div class="grid2"><label class="field"><span>Касса №1, $</span><input id="hC0" class="num" inputmode="decimal" placeholder="0"></label><label class="field"><span>Касса №1, сум</span><input id="hC0u" class="num" inputmode="decimal" placeholder="0"></label></div>
+    </section>
+    <section class="card">
+      <div class="row"><h2>Касса №2</h2><b class="num" id="k2tot"></b></div>
+      <div class="list" id="k2list"></div>
+    </section>
+    <section class="card">
+      <div class="row"><h2>Касса №3 · Аэро</h2><b class="num" id="k3tot"></b></div>
+      <div class="list" id="k3list"></div>
+    </section>
+    <section class="card" style="padding:10px 14px">
+      <div class="row"><span>На руках всего<small class="note" style="display:block">касса №1 + №2 + №3</small></span><b class="num" id="onHand" style="text-align:right"></b></div>
+    </section>
+    <section class="card" style="padding:10px 14px">
+      <div class="row"><span>Курс: <b class="num" id="hRate"></b> <span class="note" id="hRateDate"></span></span><span class="actions"><button class="btn sm" id="hRateCbu">ЦБ онлайн</button><button class="btn sm" id="hRateEdit">Вручную</button></span></div>
+      <div class="actions" id="hRateBox" hidden><input id="hRateIn" class="num" inputmode="decimal" style="flex:1" aria-label="Курс, сум за 1 $"><button class="btn sm primary" id="hRateOk">Сохранить</button></div>
+      <div class="note" id="hRateNote" hidden></div>
+    </section>
+    <section class="card" id="hSaud" hidden style="border-left:5px solid var(--bad)">
+      <div class="row"><div><b>Сауд за <span id="hSaudM"></span> не начислен</b><div class="note">Обычно 500 $ раз в месяц</div></div><button class="btn primary" id="hSaudGo">Начислить</button></div>
+    </section>
+    <div class="row"><h2 id="hActiveTitle">Ждём оплату от клиента</h2><button class="btn sm primary" id="hNew">+ Новый контракт</button></div>
+    <div id="hActive" style="display:flex;flex-direction:column;gap:10px"></div>
+  </main>
+
+  <!-- CONTRACT FORM -->
+  <main id="v-form" class="view" hidden style="flex-direction:column;gap:12px">
+    <div class="row"><h2 id="fHead">Новый контракт</h2><span class="actions"><button class="btn sm" id="fClear">Очистить</button></span></div>
+    <section class="card">
+      <div class="grid2">
+        <label class="field"><span>Дата</span><input id="fDate" type="date"></label>
+        <label class="field"><span>Направление</span><input id="fTitle" placeholder="Пхукет"></label>
+        <label class="field"><span>Инвойс № (необяз.)</span><input id="fInvoice"></label>
+        <label class="field"><span>Клиент (необяз.)</span><input id="fClient"></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Груз и приход</h2>
+      <div class="grid2">
+        <label class="field"><span>Брутто, кг</span><input id="fGross" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Нетто, кг</span><input id="fNet" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Мест по инвойсу</span><input id="fPlaces" class="num" inputmode="numeric"></label>
+        <label class="field"><span>Цена клиенту, $/кг брутто</span><input id="fPrice" class="num" inputmode="decimal"></label>
+      </div>
+      <div class="row"><span class="note">Приход от клиента</span><b class="num" id="fRevenue"></b></div>
+    </section>
+    <section class="card">
+      <h2>1. Растаможка · из кассы №1 $</h2>
+      <div class="grid3">
+        <label class="field"><span>$ за кг нетто</span><input id="fCustomsRate" class="num" inputmode="decimal"></label>
+        <label class="field"><span>По счёту, $</span><input id="fCustomsFact" class="num" inputmode="decimal" placeholder="авто"></label>
+        <label class="field"><span>Дали, $</span><input id="fCustomsGiven" class="num" inputmode="decimal" placeholder="= по счёту"></label>
+      </div>
+      <div class="grid2" id="fChangeW"><label class="field"><span>Курс сдачи, сум за 1 $</span><input id="fChangeRate" class="num" inputmode="decimal"></label><div></div></div>
+      <div class="calc" id="fCustomsCalc"></div>
+    </section>
+    <section class="card">
+      <h2>2. Айра (Аэро) · из кассы №1 $</h2>
+      <div class="grid2">
+        <label class="field"><span>Сумма за рейс, $</span><input id="fAero" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Как</span><select id="fAeroKeep"><option value="1">Копить в кассе №3</option><option value="0">Оплачено сразу</option></select></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>3. Авиаперевозка · из кассы №1 $</h2>
+      <div class="grid3">
+        <label class="field"><span>$ за кг брутто</span><input id="fAviaRate" class="num" inputmode="decimal"></label>
+        <label class="field"><span>По счёту, $</span><input id="fAviaFact" class="num" inputmode="decimal" placeholder="авто"></label>
+        <label class="field"><span>Как</span><select id="fAviaKeep"><option value="1">Копить в кассе №2</option><option value="0">Оплачено сразу</option></select></label>
+      </div>
+      <div class="calc" id="fAviaCalc"></div>
+    </section>
+    <section class="card">
+      <h2>Погрузка · из кассы №1 сум</h2>
+      <div class="grid2">
+        <label class="field"><span>Сум за место</span><input id="fLoadRate" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Итого вручную, сум</span><input id="fLoadFact" class="num" inputmode="decimal" placeholder="авто"></label>
+      </div>
+      <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fLoadByClient" style="width:auto" checked> клиент возвращает погрузку отдельно (сумами)</label>
+      <div class="calc" id="fLoadCalc"></div>
+    </section>
+    <section class="card">
+      <h2>Расчёт</h2>
+      <div class="calc" id="fCalc"></div>
+      <div class="kv" id="fEffects" style="background:var(--bg);border-radius:10px;padding:10px 12px"></div>
+      <label class="field"><span>Заметка</span><input id="fNote"></label>
+      <div class="confirm" id="fFx" hidden style="flex-direction:column;align-items:stretch;background:var(--warn-soft)"></div>
+      <div class="actions"><button class="btn primary" id="fSave">Сохранить</button><button class="btn" id="fCopy">Скопировать</button><button class="btn" data-exp="frm-pdf">PDF</button><button class="btn" data-exp="frm-docx">Word</button><button class="btn danger" id="fDel" hidden>Удалить контракт</button></div>
+      <div class="note">При сохранении расходы сразу проводятся по кассам. Приход от клиента вносится кнопкой «Клиент оплатил» на главной.</div>
+    </section>
+  </main>
+
+  <!-- ARCHIVE -->
+  <main id="v-archive" class="view" hidden style="flex-direction:column;gap:12px">
+    <section class="card">
+      <h2>Архив оплаченных контрактов</h2>
+      <div class="note">Контракт попадает сюда, когда клиент оплатил. Всё хранится: можно открыть, скачать, исправить или вернуть.</div>
+      <div class="grid2">
+        <label class="field"><span>Поиск: направление, инвойс, клиент</span><input id="aQuery" type="search"></label>
+        <label class="field"><span>Месяц</span><select id="aMonth"></select></label>
+      </div>
+      <div class="kv" id="aSum"></div>
+      <div class="list" id="aList"></div>
+    </section>
+    <section class="card" id="aDetail" hidden>
+      <div class="row"><h2 id="aDetHead">Контракт</h2><button class="btn sm" id="aDetClose">Закрыть</button></div>
+      <div class="calc" id="aDetCalc"></div>
+      <div class="actions"><button class="btn sm" id="aCopy">Скопировать</button><button class="btn sm" data-exp="arc-pdf">PDF</button><button class="btn sm" data-exp="arc-docx">Word</button><button class="btn sm" id="aEdit">Исправить</button><button class="btn sm" id="aReopen">Вернуть в «ждём оплату»</button><button class="btn sm danger" id="aDel">Удалить</button></div>
+    </section>
+  </main>
+
+  <!-- CASH -->
+  <main id="v-cash" class="view" hidden style="flex-direction:column;gap:12px">
+    <section class="card">
+      <h2>Расходы и обмен</h2>
+      <div class="kinds" role="group" aria-label="Вид записи">
+        <button class="btn" data-k="saud">Сауд</button><button class="btn" data-k="airbill">Айрбилл</button><button class="btn" data-k="split">Раздел прибыли</button><button class="btn" data-k="fx">Обмен валют</button><button class="btn" data-k="other">Другой расход</button><button class="btn" data-k="income">Другой приход</button>
+      </div>
+      <div class="note" id="xHint"></div>
+      <div class="grid2">
+        <label class="field" id="xQtyW"><span>Количество айрбиллов</span><input id="xQty" class="num" inputmode="numeric"></label>
+        <label class="field" id="xPriceW"><span>Цена за 1 (W), $</span><input id="xPrice" class="num" inputmode="decimal"></label>
+        <label class="field" id="xDirW"><span>Направление</span><select id="xDir"><option value="usd">$ → сум</option><option value="uzs">сум → $</option></select></label>
+        <label class="field" id="xAmtW"><span id="xAmtL">Сумма</span><input id="xAmt" class="num" inputmode="decimal"></label>
+        <label class="field" id="xCurW"><span>Валюта</span><select id="xCur"><option value="usd">$</option><option value="uzs">сум</option></select></label>
+        <label class="field" id="xRateW"><span>Курс, сум за 1 $</span><input id="xRate" class="num" inputmode="decimal"></label>
+        <label class="field" id="xNameW"><span>За что / от кого</span><input id="xName"></label>
+        <label class="field" id="xMonthW"><span>За месяц</span><input id="xMonth" type="month"></label>
+        <label class="field" id="xKeepW"><span>Как</span><select id="xKeep"><option value="1">Копить в кассе №2</option><option value="0">Оплачено сразу</option></select></label>
+        <label class="field"><span>Дата</span><input id="xDate" type="date"></label>
+      </div>
+      <div class="actions" id="xPriceBtns"><span class="note">Цена:</span><button class="btn sm" data-xp="15">15 $</button><button class="btn sm" data-xp="20">20 $</button><button class="btn sm" data-xp="25">25 $</button></div>
+      <div id="xPplW" style="display:flex;flex-direction:column;gap:8px">
+        <div class="actions"><span class="note">Делим на:</span><button class="btn sm" data-pp="2">2 человека</button><button class="btn sm" data-pp="3">3 человека</button></div>
+        <label class="field"><span>Имена (необязательно, через запятую)</span><input id="xNames"></label>
+      </div>
+      <div class="kv" id="xPrev" style="background:var(--bg);border-radius:10px;padding:10px 12px"></div>
+      <div class="confirm" id="xFx" hidden style="flex-direction:column;align-items:stretch;background:var(--warn-soft)"></div>
+      <button class="btn primary" id="xAdd">Записать</button>
+    </section>
+    <section class="card">
+      <h2>Отчёт за период</h2>
+      <div class="actions"><button class="btn sm" data-rp="d3">3 дня</button><button class="btn sm" data-rp="w">Неделя</button><button class="btn sm" data-rp="d10">10 дней</button><button class="btn sm" data-rp="m">Этот месяц</button><button class="btn sm" data-rp="pm">Прошлый месяц</button></div>
+      <div class="grid3">
+        <label class="field"><span>Месяц</span><select id="rMonth"></select></label>
+        <label class="field"><span>С</span><input id="rFrom" type="date"></label>
+        <label class="field"><span>По</span><input id="rTo" type="date"></label>
+      </div>
+      <div class="kv" id="rSum"></div>
+      <div class="field"><span>Что выгрузить</span><div class="actions"><button class="btn sm" data-rm="sum">Общий отчёт</button><button class="btn sm" data-rm="each">По каждому контракту</button><button class="btn sm" data-rm="both">Общий + по контрактам</button></div><span class="note" id="rModeNote"></span></div>
+      <div class="actions"><button class="btn sm" data-exp="rep-pdf">Скачать PDF</button><button class="btn sm" data-exp="rep-docx">Скачать Word</button><button class="btn sm" id="rCopy">Скопировать</button></div>
+    </section>
+    <section class="card">
+      <div class="row"><h2>История</h2><select id="hFilter" style="width:auto"><option value="k1">Касса №1</option><option value="k2">Касса №2</option><option value="k3">Касса №3</option></select></div>
+      <div class="list" id="cMoves"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="nav" aria-label="Разделы">
+  <div>
+    <button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg>Главная<span class="badge" id="navBadge" hidden></span></button>
+    <button data-v="form"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Контракт</button>
+    <button data-v="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18v4H3zm1 5h16v11H4zm5 3v2h6v-2z"/></svg>Архив</button>
+    <button data-v="cash"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v12H3zm9 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 8v2a2 2 0 0 0 2-2zm12 0a2 2 0 0 0 2 2V8zM5 14v2h2a2 2 0 0 0-2-2zm14 0a2 2 0 0 0-2 2h2z"/></svg>Касса</button>
+  </div>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const PFX='k3_';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(PFX+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const blank=v=>String(v??'').trim()==='';
+const r2=n=>Math.round(n*100)/100;
+const ff=n=>r2(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const money=n=>r2(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+const sum=n=>Math.round(n).toLocaleString('ru-RU')+' сум';
+const dmy=s=>s?s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'—';
+const dmyShort=s=>s?s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(2,4):'';
+const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const monthName=m=>m?MONTHS[+m.slice(5)-1]+' '+m.slice(0,4):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2400)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Выделите текст и скопируйте')}a.remove()}}
+const daysSince=s=>Math.max(0,Math.round((new Date(today())-new Date(s))/864e5));
+const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const k=n%10;return n>10&&n<20?c:k>1&&k<5?b:k===1?a:c};
+const prevMonth=()=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return ds(d).slice(0,7); };
+
+/* ===== data =====
+ Касса №1: usd, uzs. Касса №2: avia, saud, air. Касса №3: aero. */
+const PREFS0=()=>({price:'4.4',customs:'1.3',avia:'2',aero:'400',load:'5000',saud:'500',airbill:'15'});
+const emptyData=p=>({v:3,prefs:p||PREFS0(),rate:'12000',rateDate:today(),start:{date:today(),usd:'0',uzs:'0',avia:'0',saud:'0',air:'0',aero:'0'},deals:[],ops:[]});
+let D=store.get('data',null)||emptyData();
+const save=()=>store.set('data',D);
+const RATE=()=>num(D.rate)||12000;
+const B=['usd','uzs','avia','saud','air','aero'];
+const BN={usd:'Касса №1 $',uzs:'Касса №1 сум',avia:'Касса №2 · авиаперевозка',saud:'Касса №2 · Сауд',air:'Касса №2 · Айрбилл',aero:'Касса №3 · Аэро'};
+
+function calc(d){
+  const gross=num(d.gross), net=num(d.net), places=num(d.places), price=num(d.price);
+  const revenue=gross*price;
+  const customsAuto=net*num(d.customsRate), customs=blank(d.customsFact)?customsAuto:num(d.customsFact);
+  const given=blank(d.customsGiven)?customs:num(d.customsGiven), change=Math.max(0,given-customs), changeRate=num(d.changeRate)||RATE(), changeUZS=change*changeRate;
+  const aero=num(d.aero), aviaAuto=gross*num(d.aviaRate), avia=blank(d.aviaFact)?aviaAuto:num(d.aviaFact);
+  const loadAuto=places*num(d.loadRate), load=blank(d.loadFact)?loadAuto:num(d.loadFact), byClient=d.loadByClient!==false;
+  const rate=changeRate;
+  const delta=revenue-customs-aero-avia-(byClient?0:load/rate);
+  const expUZS=byClient?load:0;
+  const payUsd=blank(d.payUsd)?revenue:num(d.payUsd), payUzs=blank(d.payUzs)?expUZS:num(d.payUzs);
+  return {gross,net,places,price,revenue,customsAuto,customs,given,change,changeRate,changeUZS,aero,aviaAuto,avia,loadAuto,load,byClient,delta,expUZS,payUsd,payUzs,rate};
+}
+/* every money movement as a list of bucket changes */
+function events(){
+  const ev=[], add=(date,seq,label,fx,ref)=>ev.push({date,seq,label,fx,ref});
+  D.deals.forEach(d=>{ const k=calc(d), t=`${d.title||'Контракт'} ${dmyShort(d.date)}${d.invoice?' №'+d.invoice:''}`;
+    add(d.date,1,`${t}: растаможка${k.change>0.004?` (дали ${ff(k.given)} $, сдача сумами)`:''}`,{usd:-k.given,uzs:k.changeUZS},d.id);
+    add(d.date,2,`${t}: Айра`,d.aeroKeep!==false?{usd:-k.aero,aero:k.aero}:{usd:-k.aero},d.id);
+    add(d.date,3,`${t}: авиаперевозка`,d.aviaKeep!==false?{usd:-k.avia,avia:k.avia}:{usd:-k.avia},d.id);
+    if(k.load) add(d.date,4,`${t}: погрузка ${ff(k.places)} мест`,{uzs:-k.load},d.id);
+    if(d.status==='closed') add(d.closed||d.date,5,`${t}: оплата клиента`,{usd:k.payUsd,uzs:k.payUzs},d.id); });
+  D.ops.forEach(o=>{ const s=o.seq||6;
+    if(o.kind==='saud') add(o.date,s,`Сауд${o.month?' за '+monthName(o.month):''}`,o.keep!==false?{usd:-num(o.amount),saud:num(o.amount)}:{usd:-num(o.amount)});
+    if(o.kind==='airbill'){ const a=num(o.qty)*num(o.price); add(o.date,s,`Айрбилл ${ff(num(o.qty))} × ${ff(num(o.price))}`,o.keep!==false?{usd:-a,air:a}:{usd:-a}); }
+    if(o.kind==='split'){ const n=(o.names||'').split(',').map(x=>x.trim()).filter(Boolean); add(o.date,s,`Раздел прибыли ${ff(num(o.amount))} ÷ ${o.people} = по ${ff(num(o.amount)/num(o.people))}${n.length?' ('+n.join(', ')+')':''}`,{usd:-num(o.amount)}); }
+    if(o.kind==='fx') add(o.date,s,o.dir==='uzs'?`Обмен ${sum(num(o.amount))} → $ по ${ff(num(o.rate))}`:`Обмен ${ff(num(o.amount))} $ → сум по ${ff(num(o.rate))}`,o.dir==='uzs'?{uzs:-num(o.amount),usd:num(o.amount)/num(o.rate)}:{usd:-num(o.amount),uzs:num(o.amount)*num(o.rate)});
+    if(o.kind==='other') add(o.date,s,o.name||'Расход',{[o.cur==='uzs'?'uzs':'usd']:-num(o.amount)});
+    if(o.kind==='income') add(o.date,s,o.name||'Приход',{[o.cur==='uzs'?'uzs':'usd']:num(o.amount)});
+    if(o.kind==='pay') add(o.date,s,`Оплачено из ${BN[o.bucket]}${o.note?' · '+o.note:''}`,{[o.bucket]:-num(o.amount)}); });
+  return ev;
+}
+function ledger(upto){
+  const ev=events().sort((a,b)=>a.date.localeCompare(b.date)||a.seq-b.seq);
+  const bal={}; B.forEach(k=>bal[k]=num(D.start[k]));
+  ev.forEach(e=>{ e.before={...bal}; if(!upto||e.date<=upto) for(const k in e.fx) bal[k]+=e.fx[k]; e.after={...bal}; });
+  return {ev,bal};
+}
+const balAt=date=>{ const bal={}; B.forEach(k=>bal[k]=num(D.start[k])); events().forEach(e=>{ if(e.date<=date) for(const k in e.fx) bal[k]+=e.fx[k]; }); return bal; };
+const balBefore=date=>{ const bal={}; B.forEach(k=>bal[k]=num(D.start[k])); events().forEach(e=>{ if(e.date<date) for(const k in e.fx) bal[k]+=e.fx[k]; }); return bal; };
+
+/* contract text in the user's format */
+function dealText(d){ const k=calc(d), o=[];
+  o.push(`${dmyShort(d.date)} ${d.title||''}${d.invoice?' · инвойс №'+d.invoice:''}${d.client?' · '+d.client:''}`.trim());
+  o.push(`Приход: ${ff(k.gross)}*${ff(k.price)}=${ff(k.revenue)}`);
+  o.push('Расход:');
+  o.push(`  Растаможка ${ff(k.net)}*${ff(num(d.customsRate))}=${ff(k.customsAuto)}${blank(d.customsFact)?'':' → по счёту '+ff(k.customs)}${k.change>0.004?` (дали ${ff(k.given)}, сдача ${ff(k.change)} $ = ${sum(k.changeUZS)})`:''}`);
+  o.push(`  Айра ${ff(k.aero)}${d.aeroKeep!==false?' → касса №3':''}`);
+  o.push(`  Авиаперевозка ${ff(k.gross)}*${ff(num(d.aviaRate))}=${ff(k.aviaAuto)}${blank(d.aviaFact)?'':' → по счёту '+ff(k.avia)}${d.aviaKeep!==false?' → касса №2':''}`);
+  if(k.load) o.push(`  Погрузка ${ff(k.places)} мест${blank(d.loadFact)?'*'+ff(num(d.loadRate)):''}=${Math.round(k.load).toLocaleString('ru-RU')} сум${k.byClient?' (клиент возвращает)':''}`);
+  o.push(`Дельта: ${ff(k.revenue)}-${ff(k.customs)}-${ff(k.aero)}-${ff(k.avia)}${k.byClient||!k.load?'':'-'+ff(k.load/k.rate)}=${ff(k.delta)} (прибыль с рейса)`);
+  o.push(`Клиент: ${ff(k.revenue)} $${k.expUZS?' + '+Math.round(k.expUZS).toLocaleString('ru-RU')+' сум':''}${d.status==='closed'?` · оплатил ${ff(k.payUsd)} $${k.payUzs?' + '+Math.round(k.payUzs).toLocaleString('ru-RU')+' сум':''} (${dmy(d.closed)})`:' · ждём оплату'}`);
+  if(d.note) o.push('Заметка: '+d.note);
+  return o.join('\n'); }
+
+/* ===== navigation ===== */
+let view='home', F=store.get('draft',null);
+function go(v){ view=v; document.querySelectorAll('.view').forEach(x=>{x.hidden=x.id!=='v-'+v; if(!x.hidden) x.style.display='flex'});
+  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  $('title').textContent={home:'Касса',form:'Контракт',archive:'Архив',cash:'Касса · расходы и отчёт'}[v]; render(); window.scrollTo({top:0}); }
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{ if(b.dataset.v==='form'&&!F) newForm(); go(b.dataset.v); });
+
+/* ===== home ===== */
+let payOpen=null;
+function renderHome(){
+  const {bal}=ledger(), act=D.deals.filter(d=>d.status!=='closed').sort((a,b)=>a.date.localeCompare(b.date));
+  const fresh=!D.deals.length&&!D.ops.length; $('hStart').hidden=!fresh;
+  if(fresh&&document.activeElement!==$('hC0')&&document.activeElement!==$('hC0u')){ $('hC0').value=num(D.start.usd)||''; $('hC0u').value=num(D.start.uzs)||''; }
+  $('k1usd').textContent=money(bal.usd); $('k1uzs').textContent=sum(bal.uzs);
+  const k2=bal.avia+bal.saud+bal.air; $('k2tot').textContent=money(k2); $('k3tot').textContent=money(bal.aero);
+  const row=(key,label)=>{ const v=bal[key]; return `<div data-b="${key}" style="display:flex;flex-direction:column;gap:8px;padding:8px 0;border-top:1px solid var(--line)">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center"><span>${label}</span><b class="num">${money(v)}</b>${v>0.004?'<button class="btn sm primary" data-a="pay">Оплатить</button>':'<span></span>'}</div>
+      <div class="confirm" data-a="form" ${payOpen===key?'':'hidden'}><label class="field"><span>Фактически оплатили, $</span><input class="num" inputmode="decimal" data-a="amt" value="${r2(v)}"></label><label class="field"><span>Дата</span><input type="date" data-a="date" value="${today()}"></label><button class="btn primary" data-a="ok">Оплачено</button><button class="btn" data-a="no">Отмена</button><span class="note" data-a="rest" style="flex-basis:100%"></span></div></div>`; };
+  $('k2list').innerHTML=row('avia','Авиаперевозка')+row('saud','Сауд')+row('air','Айрбилл');
+  $('k3list').innerHTML=row('aero','Аэро (Айра)');
+  document.querySelectorAll('[data-b]').forEach(el=>{ const key=el.dataset.b, amt=el.querySelector('[data-a=amt]'), rest=el.querySelector('[data-a=rest]');
+    const upd=()=>{ rest.textContent=`Останется: ${money(bal[key]-num(amt.value))}. Касса №1 не меняется.`; }; upd(); amt.oninput=upd;
+    const pb=el.querySelector('[data-a=pay]'); if(pb) pb.onclick=()=>{ payOpen=key; renderHome(); };
+    el.querySelector('[data-a=no]').onclick=()=>{ payOpen=null; renderHome(); };
+    el.querySelector('[data-a=ok]').onclick=()=>{ const y=num(amt.value); if(!y){toast('Введите сумму');return}
+      D.ops.push({id:uid(),kind:'pay',bucket:key,amount:String(y),date:el.querySelector('[data-a=date]').value||today(),seq:7}); payOpen=null; save(); render(); toast(`Оплачено ${money(y)}, осталось ${money(bal[key]-y)}`); }; });
+  $('onHand').innerHTML=`${money(bal.usd+k2+bal.aero)}<br><span class="note">+ ${sum(bal.uzs)}</span>`;
+  $('hRate').textContent=ff(RATE())+' сум'; $('hRateDate').textContent=D.rateDate?'на '+dmy(D.rateDate):'';
+  { const pm=prevMonth(), done=D.ops.some(o=>o.kind==='saud'&&o.month===pm), started=(D.start.date||'')<=pm+'-31'&&!fresh; $('hSaud').hidden=done||!started; $('hSaudM').textContent=monthName(pm); $('hSaudGo').textContent=`Начислить ${ff(num(D.prefs.saud))} $`; }
+  $('navBadge').hidden=!act.length; $('navBadge').textContent=act.length;
+  $('hActiveTitle').textContent=act.length?`Ждём оплату от клиента · ${act.length}`:'Ждём оплату от клиента';
+  const box=$('hActive'); box.innerHTML=act.length?'':'<section class="card"><div class="empty">Нет контрактов, ожидающих оплату.</div></section>';
+  act.forEach(d=>{ const k=calc(d), dd=daysSince(d.date), el=document.createElement('section'); el.className='card active';
+    el.innerHTML=`<div class="row"><div><b>${esc(d.title||'Контракт')}</b> <span class="note">${dmy(d.date)}${d.invoice?' · №'+esc(d.invoice):''}${d.client?' · '+esc(d.client):''}</span></div><span class="pill wait"><span class="dot"></span>ждём оплату${dd?' · '+dd+' '+plural(dd,'день','дня','дней'):''}</span></div>
+      <div class="kv"><span>Клиент должен</span><span class="v">${money(k.revenue)}${k.expUZS?'<br>+ '+sum(k.expUZS):''}</span><span class="b">Дельта</span><span class="v b ${k.delta>=0?'pos':'neg'}">${k.delta>=0?'+':''}${money(k.delta)}</span></div>
+      <div class="actions"><button class="btn close" data-a="close">Клиент оплатил</button><button class="btn" data-a="open">Открыть</button></div>
+      <div class="confirm" data-a="ask" hidden style="flex-direction:column;align-items:stretch">
+        <b>Приход от клиента в кассу №1</b>
+        <label class="field"><span>Дата оплаты</span><input type="date" data-a="d" value="${today()}"></label>
+        <div class="grid2"><label class="field"><span>Получено $</span><input class="num" inputmode="decimal" data-a="usd" value="${r2(k.revenue)}"></label><label class="field"><span>Получено сум</span><input class="num" inputmode="decimal" data-a="uzs" value="${Math.round(k.expUZS)}"></label></div>
+        <div class="actions"><button class="btn sm" data-a="allusd">Всё в $</button><button class="btn sm" data-a="alluzs">Всё в сумах</button><span class="note">по курсу ${ff(k.rate)}</span></div>
+        <div class="note" data-a="prev"></div>
+        <div class="actions"><button class="btn close" data-a="yes">Оплачено, в архив</button><button class="btn" data-a="no">Отмена</button></div></div>`;
+    const ask=el.querySelector('[data-a=ask]'), iu=el.querySelector('[data-a=usd]'), iz=el.querySelector('[data-a=uzs]'), pv=el.querySelector('[data-a=prev]');
+    const due=k.revenue+k.expUZS/k.rate;
+    const upd=()=>{ const got=num(iu.value)+num(iz.value)/k.rate; pv.textContent=`Касса №1: +${money(num(iu.value))}, +${sum(num(iz.value))}`+(Math.abs(got-due)>0.5?` · ${got<due?'недоплата':'переплата'} ≈ ${money(Math.abs(got-due))}`:''); };
+    iu.oninput=upd; iz.oninput=upd; upd();
+    el.querySelector('[data-a=allusd]').onclick=()=>{ iu.value=r2(due); iz.value='0'; upd(); };
+    el.querySelector('[data-a=alluzs]').onclick=()=>{ iu.value='0'; iz.value=Math.round(due*k.rate); upd(); };
+    el.querySelector('[data-a=close]').onclick=()=>{ask.hidden=false};
+    el.querySelector('[data-a=no]').onclick=()=>{ask.hidden=true};
+    el.querySelector('[data-a=yes]').onclick=()=>{ d.status='closed'; d.closed=el.querySelector('[data-a=d]').value||today(); d.payUsd=iu.value; d.payUzs=iz.value; save(); render(); toast('Оплата внесена в кассу №1, контракт в архиве'); };
+    el.querySelector('[data-a=open]').onclick=()=>{ F=JSON.parse(JSON.stringify(d)); fillForm(); go('form'); };
+    box.appendChild(el); });
+}
+$('hNew').onclick=()=>{ newForm(); go('form'); };
+$('hC0').oninput=()=>{ D.start.usd=$('hC0').value||'0'; save(); renderHome(); };
+$('hC0u').oninput=()=>{ D.start.uzs=$('hC0u').value||'0'; save(); renderHome(); };
+$('hSaudGo').onclick=()=>{ D.ops.push({id:uid(),kind:'saud',amount:D.prefs.saud,month:prevMonth(),keep:true,date:today(),seq:6}); save(); render(); toast(`Сауд за ${monthName(prevMonth())}: −${money(num(D.prefs.saud))} из кассы №1, в кассу №2`); };
+$('hRateEdit').onclick=()=>{ $('hRateBox').hidden=!$('hRateBox').hidden; $('hRateIn').value=D.rate; $('hRateIn').focus(); };
+$('hRateOk').onclick=()=>{ if(!num($('hRateIn').value)){toast('Введите курс');return} D.rate=String(num($('hRateIn').value)); D.rateDate=today(); save(); $('hRateBox').hidden=true; render(); toast('Курс сохранён'); };
+const cbs={}; window.__appCb=(id,ok,v)=>{ const f=cbs[id]; if(f){ delete cbs[id]; f(ok,v); } };
+$('hRateCbu').onclick=()=>{ const A=window.AndroidApp, n=$('hRateNote');
+  if(!A||!A.fetchRates){ n.hidden=false; n.textContent='Онлайн-курс с cbu.uz работает в приложении для Android. Здесь введите курс вручную.'; return; }
+  const id='r'+Date.now(); cbs[id]=(ok,v)=>{ try{ const r=JSON.parse(v); if(ok&&num(r.usd)){ D.rate=String(num(r.usd)); const p=(r.date||'').split('.'); D.rateDate=p.length===3?`${p[2]}-${p[1]}-${p[0]}`:today(); save(); render(); n.hidden=true; toast('Курс ЦБ: '+r.usd); return; } }catch(e){} n.hidden=false; n.textContent='Нет связи с cbu.uz. Введите курс вручную.'; };
+  A.fetchRates(id,''); };
+
+/* ===== contract form ===== */
+function newForm(){ const p=D.prefs; F={id:uid(),date:today(),title:'Пхукет',invoice:'',client:'',gross:'',net:'',places:'',price:p.price,customsRate:p.customs,customsFact:'',customsGiven:'',changeRate:D.rate,aero:p.aero,aeroKeep:true,aviaRate:p.avia,aviaFact:'',aviaKeep:true,loadRate:p.load,loadFact:'',loadByClient:true,note:'',status:'active'}; fillForm(); }
+const FF={date:'fDate',title:'fTitle',invoice:'fInvoice',client:'fClient',gross:'fGross',net:'fNet',places:'fPlaces',price:'fPrice',customsRate:'fCustomsRate',customsFact:'fCustomsFact',customsGiven:'fCustomsGiven',changeRate:'fChangeRate',aero:'fAero',aviaRate:'fAviaRate',aviaFact:'fAviaFact',loadRate:'fLoadRate',loadFact:'fLoadFact',note:'fNote'};
+for(const k in FF) $(FF[k]).addEventListener('input',()=>{F[k]=$(FF[k]).value;calcForm()});
+$('fAeroKeep').onchange=e=>{F.aeroKeep=e.target.value==='1';calcForm()};
+$('fAviaKeep').onchange=e=>{F.aviaKeep=e.target.value==='1';calcForm()};
+$('fLoadByClient').onchange=e=>{F.loadByClient=e.target.checked;calcForm()};
+function fillForm(){ if(!F) newForm(); for(const k in FF) $(FF[k]).value=F[k]??''; $('fAeroKeep').value=F.aeroKeep!==false?'1':'0'; $('fAviaKeep').value=F.aviaKeep!==false?'1':'0'; $('fLoadByClient').checked=F.loadByClient!==false; calcForm(); }
+function calcForm(){
+  const k=calc(F), saved=D.deals.find(d=>d.id===F.id);
+  $('fRevenue').textContent=`${ff(k.gross)} × ${ff(k.price)} = ${money(k.revenue)}`;
+  $('fCustomsCalc').textContent=`${ff(k.net)} × ${ff(num(F.customsRate))} = ${ff(k.customsAuto)} $${blank(F.customsFact)?'':' · по счёту '+ff(k.customs)+' $'}`+(k.change>0.004?`\nДали ${ff(k.given)} $ → сдача ${ff(k.change)} $ × ${ff(k.changeRate)} = ${sum(k.changeUZS)} в кассу №1 сум`:'');
+  $('fAviaCalc').textContent=`${ff(k.gross)} × ${ff(num(F.aviaRate))} = ${ff(k.aviaAuto)} $${blank(F.aviaFact)?'':' · по счёту '+ff(k.avia)+' $'}`;
+  $('fLoadCalc').textContent=k.load?`${blank(F.loadFact)?ff(k.places)+' мест × '+ff(num(F.loadRate))+' = ':''}${sum(k.load)}`:'Укажите количество мест в блоке «Груз»';
+  $('fCalc').textContent=dealText(F);
+  const row=(l,v)=>`<span>${l}</span><span class="v">${v}</span>`;
+  $('fEffects').innerHTML=`<span class="b" style="grid-column:1/-1">Как пройдёт по кассам</span>`
+    +row('Касса №1 $',`−${ff(k.given)} −${ff(k.aero)} −${ff(k.avia)} = −${money(k.given+k.aero+k.avia)}`)
+    +row('Касса №1 сум',`${k.changeUZS?'+'+sum(k.changeUZS)+' ':''}${k.load?'−'+sum(k.load):''}`||'0')
+    +(F.aviaKeep!==false?row('Касса №2 авиаперевозка','+'+money(k.avia)):'')+(F.aeroKeep!==false?row('Касса №3 Аэро','+'+money(k.aero)):'')
+    +row('Когда клиент оплатит','+'+money(k.revenue)+(k.expUZS?' и +'+sum(k.expUZS):''));
+  $('fHead').textContent=saved?(saved.status==='closed'?'Контракт из архива':'Контракт · ждём оплату'):'Новый контракт';
+  $('fSave').textContent=saved?'Сохранить изменения':'Сохранить';
+  $('fDel').hidden=!saved; store.set('draft',F);
+}
+let clearArm=null, delArmF=false;
+$('fClear').onclick=()=>{ if(!clearArm){ $('fClear').textContent='Точно очистить?'; $('fClear').classList.add('danger'); clearArm=setTimeout(()=>{clearArm=null;$('fClear').textContent='Очистить';$('fClear').classList.remove('danger')},3000); return; }
+  clearTimeout(clearArm); clearArm=null; $('fClear').textContent='Очистить'; $('fClear').classList.remove('danger'); const id=F.id; newForm(); F.id=id; fillForm(); toast('Поля очищены'); };
+$('fDel').onclick=()=>{ if(!delArmF){ delArmF=true; $('fDel').textContent='Точно удалить?'; setTimeout(()=>{delArmF=false;$('fDel').textContent='Удалить контракт'},3000); return; }
+  D.deals=D.deals.filter(d=>d.id!==F.id); F=null; store.set('draft',null); save(); toast('Контракт удалён, кассы пересчитаны'); go('home'); };
+function askExchange(box,need,date,onDone){
+  const r=RATE(); const usd=Math.ceil(need/r);
+  box.innerHTML=`<b>В кассе №1 не хватает ${sum(need)}</b><div class="note">Обменять доллары: минус $ из кассы №1, плюс сумы в кассу №1, потом расход в сумах.</div>
+    <div class="grid2"><label class="field"><span>Меняем, $</span><input class="num" inputmode="decimal" data-x="usd" value="${usd}"></label><label class="field"><span>Курс, сум за 1 $</span><input class="num" inputmode="decimal" data-x="rate" value="${r}"></label></div>
+    <div class="note" data-x="res"></div><div class="actions"><button class="btn primary" data-x="go">Обменять и записать</button><button class="btn" data-x="skip">Записать без обмена</button><button class="btn" data-x="no">Отмена</button></div>`;
+  box.hidden=false; const iu=box.querySelector('[data-x=usd]'), ir=box.querySelector('[data-x=rate]'), res=box.querySelector('[data-x=res]');
+  const upd=()=>{ const g=num(iu.value)*num(ir.value); res.textContent=`+${sum(g)}${g<need?` · всё ещё не хватает ${sum(need-g)}`:` · останется ${sum(g-need)}`}`; }; upd(); iu.oninput=upd; ir.oninput=upd;
+  box.querySelector('[data-x=go]').onclick=()=>{ if(!num(iu.value)||!num(ir.value)){toast('Введите сумму и курс');return} D.ops.push({id:uid(),kind:'fx',dir:'usd',amount:String(num(iu.value)),rate:String(num(ir.value)),date,seq:0.5}); box.hidden=true; onDone(); };
+  box.querySelector('[data-x=skip]').onclick=()=>{ box.hidden=true; onDone(); };
+  box.querySelector('[data-x=no]').onclick=()=>{ box.hidden=true; };
+}
+function doSave(){ const i=D.deals.findIndex(d=>d.id===F.id);
+  if(i>=0) D.deals[i]=JSON.parse(JSON.stringify(F)); else D.deals.push(JSON.parse(JSON.stringify(F)));
+  save(); toast(i>=0?'Изменения сохранены, кассы пересчитаны':'Контракт сохранён: расходы проведены, ждём оплату клиента'); const wasClosed=i>=0&&D.deals[i].status==='closed'; F=null; store.set('draft',null); $('fFx').hidden=true; go(wasClosed?'archive':'home'); }
+$('fSave').onclick=()=>{
+  if(!num(F.gross)){toast('Укажите брутто');$('fGross').focus();return}
+  const k=calc(F), old=D.deals.find(d=>d.id===F.id), oldK=old?calc(old):null;
+  const before=balAt(F.date); const uzsAvail=before.uzs-(oldK?(oldK.changeUZS-oldK.load):0)+k.changeUZS;
+  const need=k.load-uzsAvail;
+  if(k.load>0&&(!oldK||oldK.load!==k.load)&&need>0.5){ askExchange($('fFx'),need,F.date,doSave); $('fFx').scrollIntoView({block:'center'}); return; }
+  doSave(); };
+$('fCopy').onclick=()=>copy(dealText(F));
+
+/* ===== archive ===== */
+let aSel=null, aDelArm=false;
+$('aQuery').oninput=renderArchive; $('aMonth').onchange=renderArchive;
+function renderArchive(){
+  const closed=D.deals.filter(d=>d.status==='closed');
+  const months=[...new Set(closed.map(d=>d.date.slice(0,7)))].sort().reverse();
+  const cur=$('aMonth').value; $('aMonth').innerHTML='<option value="">Все месяцы</option>'+months.map(m=>`<option value="${m}">${monthName(m)}</option>`).join(''); $('aMonth').value=months.includes(cur)?cur:'';
+  const q=$('aQuery').value.trim().toLowerCase(), m=$('aMonth').value;
+  const list=closed.filter(d=>(!m||d.date.startsWith(m))&&(!q||[d.title,d.invoice,d.client].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+  const s=list.reduce((a,d)=>{const k=calc(d);a.r+=k.revenue;a.d+=k.delta;a.g+=k.gross;return a},{r:0,d:0,g:0});
+  $('aSum').innerHTML=list.length?`<span>Контрактов · брутто</span><span class="v">${list.length} · ${ff(s.g)} кг</span><span>Приход</span><span class="v">${money(s.r)}</span><span class="b">Дельта</span><span class="v b pos">+${money(s.d)}</span>`:'';
+  $('aList').innerHTML=list.length?'':'<div class="empty">Ничего не найдено.</div>';
+  list.forEach(d=>{ const k=calc(d), el=document.createElement('div'); el.className='li click';
+    el.innerHTML=`<div><b>${esc(d.title||'Контракт')}</b> ${d.invoice?'<span class="note num">№'+esc(d.invoice)+'</span>':''}<small>${dmy(d.date)} · ${ff(k.gross)} кг${d.client?' · '+esc(d.client):''} · оплачен ${dmy(d.closed)}</small></div><span class="v pos">+${ff(k.delta)}</span>`;
+    el.onclick=()=>{aSel=d.id;renderDetail();$('aDetail').scrollIntoView({behavior:'smooth',block:'start'})}; $('aList').appendChild(el); });
+  renderDetail(); }
+function renderDetail(){ const d=D.deals.find(x=>x.id===aSel&&x.status==='closed'); $('aDetail').hidden=!d; if(!d) return;
+  $('aDetHead').textContent=`${d.title||'Контракт'} · ${dmy(d.date)}`; $('aDetCalc').textContent=dealText(d); aDelArm=false; $('aDel').textContent='Удалить'; }
+$('aDetClose').onclick=()=>{aSel=null;renderDetail()};
+$('aCopy').onclick=()=>copy($('aDetCalc').textContent);
+$('aEdit').onclick=()=>{ F=JSON.parse(JSON.stringify(D.deals.find(x=>x.id===aSel))); fillForm(); go('form'); };
+$('aReopen').onclick=()=>{ const d=D.deals.find(x=>x.id===aSel); d.status='active'; delete d.closed; delete d.payUsd; delete d.payUzs; save(); aSel=null; toast('Оплата клиента отменена, контракт снова ждёт оплату'); go('home'); };
+$('aDel').onclick=()=>{ if(!aDelArm){aDelArm=true;$('aDel').textContent='Точно удалить?';return} D.deals=D.deals.filter(x=>x.id!==aSel); aSel=null; save(); render(); toast('Контракт удалён, кассы пересчитаны'); };
+
+/* ===== cash: expenses, exchange ===== */
+let xk=store.get('xk','saud'), xPeople=3;
+$('xDate').value=today();
+const XF={saud:['xAmtW','xMonthW','xKeepW'],airbill:['xQtyW','xPriceW','xPriceBtns','xKeepW'],split:['xAmtW','xPplW'],fx:['xDirW','xAmtW','xRateW'],other:['xAmtW','xCurW','xNameW'],income:['xAmtW','xCurW','xNameW']};
+const XH={saud:'Сауд раз в месяц. Минус из кассы №1 $. «Копить» — сумма лежит в кассе №2 до фактической оплаты.',airbill:'Количество × цена (W). Минус из кассы №1 $. «Копить» — в кассу №2.',split:'Сумма Y уходит из кассы №1 $ и делится поровну.',fx:'Обмен внутри кассы №1 между $ и сумами.',other:'Любой другой расход из кассы №1.',income:'Любой другой приход в кассу №1.'};
+function setXK(k){ xk=k; store.set('xk',k); document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  ['xQtyW','xPriceW','xPriceBtns','xDirW','xAmtW','xCurW','xRateW','xNameW','xMonthW','xKeepW','xPplW'].forEach(id=>$(id).hidden=!XF[k].includes(id));
+  $('xHint').textContent=XH[k]; $('xAmtL').textContent=k==='split'?'Сколько берём (Y), $':k==='fx'?($('xDir').value==='usd'?'Сколько $ меняем':'Сколько сум меняем'):k==='saud'?'Сумма, $':'Сумма';
+  if(k==='saud'){ $('xAmt').value=D.prefs.saud; $('xMonth').value=prevMonth(); }
+  else if(k==='airbill') $('xPrice').value=D.prefs.airbill;
+  else if(k==='fx') $('xRate').value=D.rate;
+  else { $('xAmt').value=''; $('xName').value=''; }
+  xc(); }
+function xFx(){ const a=num($('xAmt').value);
+  if(xk==='airbill'){ const t=num($('xQty').value)*num($('xPrice').value); return $('xKeep').value==='1'?{usd:-t,air:t}:{usd:-t}; }
+  if(xk==='saud') return $('xKeep').value==='1'?{usd:-a,saud:a}:{usd:-a};
+  if(xk==='split') return {usd:-a};
+  if(xk==='fx'){ const r=num($('xRate').value)||1; return $('xDir').value==='usd'?{usd:-a,uzs:a*r}:{uzs:-a,usd:a/r}; }
+  if(xk==='other') return {[$('xCur').value]:-a};
+  if(xk==='income') return {[$('xCur').value]:a};
+  return {}; }
+function xc(){ document.querySelectorAll('[data-xp]').forEach(b=>b.setAttribute('aria-pressed',num(b.dataset.xp)===num($('xPrice').value)));
+  document.querySelectorAll('[data-pp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pp===xPeople));
+  if(xk==='fx') $('xAmtL').textContent=$('xDir').value==='usd'?'Сколько $ меняем':'Сколько сум меняем';
+  const {bal}=ledger(), fx=xFx(); let h='';
+  if(xk==='airbill') h+=`<span>${ff(num($('xQty').value))} × ${ff(num($('xPrice').value))}</span><span class="v b">${money(num($('xQty').value)*num($('xPrice').value))}</span>`;
+  for(const k in fx){ if(!fx[k]) continue; const f=k==='uzs'?sum:money; h+=`<span>${BN[k]}</span><span class="v">${f(bal[k])} → ${f(bal[k]+fx[k])}</span>`; }
+  if(xk==='split'){ const a=num($('xAmt').value), n=$('xNames').value.split(',').map(x=>x.trim()).filter(Boolean);
+    h+=`<span class="b" style="grid-column:1/-1;margin-top:6px">${ff(a)} ÷ ${xPeople} = по ${money(a/xPeople)}</span>`; for(let i=0;i<xPeople;i++) h+=`<span>${esc(n[i]||('Человек '+(i+1)))}</span><span class="v">${money(a/xPeople)}</span>`; }
+  $('xPrev').innerHTML=h; }
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>setXK(b.dataset.k));
+document.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{ $('xPrice').value=b.dataset.xp; xc(); });
+document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{ xPeople=+b.dataset.pp; xc(); });
+['xQty','xPrice','xAmt','xNames','xRate'].forEach(id=>$(id).oninput=xc); ['xDir','xCur','xKeep'].forEach(id=>$(id).onchange=xc);
+function addOp(o){ $('xFx').hidden=true; D.ops.push(o); save(); toast('Записано'); $('xQty').value=''; setXK(xk); render(); }
+$('xAdd').onclick=()=>{ const o={id:uid(),kind:xk,date:$('xDate').value||today(),seq:6};
+  if(xk==='airbill'){ o.qty=$('xQty').value; o.price=$('xPrice').value; o.keep=$('xKeep').value==='1'; if(!num(o.qty)){toast('Сколько айрбиллов?');return} if(!num(o.price)){toast('Цена за один?');return} D.prefs.airbill=o.price; }
+  else { o.amount=$('xAmt').value; if(!num(o.amount)){toast('Введите сумму');$('xAmt').focus();return}
+    if(xk==='saud'){ o.month=$('xMonth').value; o.keep=$('xKeep').value==='1'; D.prefs.saud=o.amount; }
+    if(xk==='split'){ o.people=String(xPeople); o.names=$('xNames').value.trim(); }
+    if(xk==='fx'){ o.dir=$('xDir').value; o.rate=$('xRate').value; if(!num(o.rate)){toast('Введите курс');return} }
+    if(xk==='other'||xk==='income'){ o.cur=$('xCur').value; o.name=$('xName').value.trim(); if(!o.name){toast(xk==='other'?'За что расход?':'От кого приход?');$('xName').focus();return} } }
+  if(xk==='other'&&o.cur==='uzs'&&$('xFx').hidden){ const need=num(o.amount)-balAt(o.date).uzs; if(need>0.5){ askExchange($('xFx'),need,o.date,()=>addOp(o)); return; } }
+  addOp(o); };
+
+/* ===== history ===== */
+let mvArm=null;
+$('hFilter').onchange=renderCash;
+function renderCash(){
+  const {ev,bal}=ledger(), f=$('hFilter').value, keys=f==='k1'?['usd','uzs']:f==='k2'?['avia','saud','air']:['aero'];
+  const list=ev.filter(e=>keys.some(k=>e.fx[k]));
+  let h=`<div class="li"><div>Начальный остаток<small>${dmy(D.start.date)}</small></div><span class="v">${keys.map(k=>k==='uzs'?sum(num(D.start[k])):money(num(D.start[k]))).join('<br>')}</span></div>`;
+  list.forEach(e=>{ const amt=keys.filter(k=>e.fx[k]).map(k=>{ const v=e.fx[k]; return `<span class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${k==='uzs'?Math.round(Math.abs(v)).toLocaleString('ru-RU')+' сум':ff(Math.abs(v))+' $'}${f==='k2'?' · '+{avia:'авиа',saud:'Сауд',air:'айрбилл'}[k]:''}</span>`; }).join('<br>');
+    h+=`<div class="li ${e.ref?'click':''}" data-ref="${e.ref||''}"><div>${esc(e.label)}<small>${dmy(e.date)} · стало ${keys.map(k=>k==='uzs'?sum(e.after[k]):money(e.after[k])).join(' · ')}</small></div><span class="v">${amt}</span></div>`; });
+  h+=`<div class="li"><b>Сейчас</b><b class="v">${keys.map(k=>k==='uzs'?sum(bal[k]):money(bal[k])).join('<br>')}</b></div>`;
+  $('cMoves').innerHTML=h;
+  $('cMoves').querySelectorAll('[data-ref]').forEach(el=>{ if(el.dataset.ref) el.onclick=()=>{ const d=D.deals.find(x=>x.id===el.dataset.ref); if(!d) return; if(d.status==='closed'){ aSel=d.id; go('archive'); } else { F=JSON.parse(JSON.stringify(d)); fillForm(); go('form'); } }; });
+  renderOps(); renderReport(); }
+function renderOps(){ /* list of manual records with delete */
+  let box=$('opsBox'); if(!box){ box=document.createElement('div'); box.id='opsBox'; box.className='list'; const sec=document.createElement('section'); sec.className='card'; sec.innerHTML='<h2>Записи вручную (расходы, обмены, оплаты)</h2>'; sec.appendChild(box); $('v-cash').appendChild(sec); }
+  const ops=D.ops.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  box.innerHTML=ops.length?'':'<div class="empty">Пока нет.</div>';
+  const lbl=o=>({saud:`Сауд${o.month?' за '+monthName(o.month):''}: ${ff(num(o.amount))} $${o.keep!==false?' → касса №2':''}`,airbill:`Айрбилл ${ff(num(o.qty))} × ${ff(num(o.price))} = ${ff(num(o.qty)*num(o.price))} $${o.keep!==false?' → касса №2':''}`,split:`Раздел прибыли ${ff(num(o.amount))} $ на ${o.people}`,fx:o.dir==='uzs'?`Обмен ${sum(num(o.amount))} → $ по ${ff(num(o.rate))}`:`Обмен ${ff(num(o.amount))} $ → сум по ${ff(num(o.rate))}`,other:`${o.name}: −${o.cur==='uzs'?sum(num(o.amount)):ff(num(o.amount))+' $'}`,income:`${o.name}: +${o.cur==='uzs'?sum(num(o.amount)):ff(num(o.amount))+' $'}`,pay:`Оплачено из ${BN[o.bucket]}: ${ff(num(o.amount))} $`})[o.kind];
+  ops.forEach(o=>{ const el=document.createElement('div'); el.className='li';
+    el.innerHTML=`<div>${esc(lbl(o))}<small>${dmy(o.date)}</small></div><button class="btn x" aria-label="Удалить запись">${mvArm===o.id?'?':'✕'}</button>`;
+    el.querySelector('button').onclick=()=>{ if(mvArm===o.id){ D.ops=D.ops.filter(x=>x.id!==o.id); mvArm=null; save(); render(); toast('Запись удалена, кассы пересчитаны'); } else { mvArm=o.id; renderOps(); toast('Нажмите «?» ещё раз, чтобы удалить'); } };
+    box.appendChild(el); }); }
+
+/* ===== report ===== */
+const addD=(d,n)=>{ const x=new Date(d+'T00:00:00'); x.setDate(x.getDate()+n); return ds(x); };
+function setPeriod(kind){ const t=today(); let a=t,b=t;
+  if(kind==='d3') a=addD(t,-2); if(kind==='w') a=addD(t,-6); if(kind==='d10') a=addD(t,-9); if(kind==='m') a=t.slice(0,8)+'01';
+  if(kind==='pm'){ const d=new Date(t.slice(0,8)+'01T00:00:00'); d.setMonth(d.getMonth()-1); a=ds(d); const e=new Date(t.slice(0,8)+'01T00:00:00'); e.setDate(0); b=ds(e); }
+  if(/^\d{4}-\d{2}$/.test(kind)){ a=kind+'-01'; const e=new Date(a+'T00:00:00'); e.setMonth(e.getMonth()+1); e.setDate(0); b=ds(e); }
+  $('rFrom').value=a; $('rTo').value=b; store.set('rp',kind); document.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rp===kind)); renderReport(); }
+document.querySelectorAll('[data-rp]').forEach(x=>x.onclick=()=>setPeriod(x.dataset.rp));
+$('rMonth').onchange=()=>{ if($('rMonth').value) setPeriod($('rMonth').value); };
+['rFrom','rTo'].forEach(id=>$(id).onchange=()=>{ document.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed','false')); $('rMonth').value=''; renderReport(); });
+function reportData(){ let from=$('rFrom').value||today(), to=$('rTo').value||today(); if(from>to) [from,to]=[to,from];
+  const b0=balBefore(from), b1=balAt(to);
+  const deals=D.deals.filter(d=>d.date>=from&&d.date<=to).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({d,k:calc(d)}));
+  const t=f=>deals.reduce((s,x)=>s+f(x.k),0);
+  const ops=D.ops.filter(o=>o.date>=from&&o.date<=to);
+  const os=kind=>ops.filter(o=>o.kind===kind);
+  const saud=os('saud').reduce((s,o)=>s+num(o.amount),0), air=os('airbill').reduce((s,o)=>s+num(o.qty)*num(o.price),0), split=os('split').reduce((s,o)=>s+num(o.amount),0), other=os('other').filter(o=>o.cur!=='uzs').reduce((s,o)=>s+num(o.amount),0);
+  const pays=os('pay'), paid=deals.filter(x=>x.d.status==='closed');
+  return {from,to,b0,b1,deals,gross:t(k=>k.gross),rev:t(k=>k.revenue),customs:t(k=>k.customs),aero:t(k=>k.aero),avia:t(k=>k.avia),load:t(k=>k.load),delta:t(k=>k.delta),saud,air,split,other,pays,paid,act:D.deals.filter(d=>d.status!=='closed')}; }
+const EMPTYV=new Set(['','—','0','0 кг','0,00 $','−0,00 $','-0,00 $','0 сум','−0 сум','+ 0 сум']);
+function tidy(spec){ spec.sections=spec.sections.map(sec=>sec.cols?sec:{...sec,rows:sec.rows.filter(r=>r.keep||!EMPTYV.has(String(r.v??'').trim()))}).filter(sec=>sec.rows.length); return spec; }
+function reportSpec(){ const r=reportData(), net=r.delta-r.saud-r.air-r.other;
+  const S=[{h:'Итог',rows:[{l:'Контрактов',v:r.deals.length?String(r.deals.length):''},{l:'Брутто',v:ff(r.gross)+' кг'},{l:'Приход (брутто × цена)',v:money(r.rev)},{l:'− Растаможка',v:money(r.customs)},{l:'− Айра (Аэро)',v:money(r.aero)},{l:'− Авиаперевозка',v:money(r.avia)},{l:'Погрузка',v:sum(r.load)},{l:'Дельта (прибыль с рейсов)',v:money(r.delta),b:1},{l:'− Сауд',v:money(r.saud)},{l:'− Айрбилл',v:money(r.air)},{l:'− Другие расходы',v:money(r.other)},{l:'Чистая прибыль',v:money(net),b:1,keep:1},{l:'Раздел прибыли',v:money(r.split)}]},
+    {h:'Кассы на начало → на конец',rows:[{l:'Касса №1 $',v:`${ff(r.b0.usd)} → ${ff(r.b1.usd)}`,keep:1},{l:'Касса №1 сум',v:`${Math.round(r.b0.uzs).toLocaleString('ru-RU')} → ${Math.round(r.b1.uzs).toLocaleString('ru-RU')}`,keep:1},{l:'Касса №2 авиаперевозка',v:r.b0.avia||r.b1.avia?`${ff(r.b0.avia)} → ${ff(r.b1.avia)}`:''},{l:'Касса №2 Сауд',v:r.b0.saud||r.b1.saud?`${ff(r.b0.saud)} → ${ff(r.b1.saud)}`:''},{l:'Касса №2 Айрбилл',v:r.b0.air||r.b1.air?`${ff(r.b0.air)} → ${ff(r.b1.air)}`:''},{l:'Касса №3 Аэро',v:r.b0.aero||r.b1.aero?`${ff(r.b0.aero)} → ${ff(r.b1.aero)}`:''}]}];
+  if(r.deals.length) S.push({h:'Контракты',cols:['Дата','Направление','Инвойс','Брутто','Приход $','Расход $','Дельта $','Оплачено'],num:[0,0,0,1,1,1,1,0],rows:r.deals.map(({d,k})=>[dmy(d.date),d.title||'—',d.invoice||'—',ff(k.gross),ff(k.revenue),ff(k.revenue-k.delta),ff(k.delta),d.status==='closed'?dmy(d.closed):'ждём']),foot:['Итого','','',ff(r.gross),ff(r.rev),ff(r.rev-r.delta),ff(r.delta),'']});
+  if(r.pays.length) S.push({h:'Оплачено из касс №2 и №3',rows:r.pays.map(o=>({l:`${dmy(o.date)} ${BN[o.bucket]}`,v:money(num(o.amount))}))});
+  if(r.act.length) S.push({h:'Ждём оплату от клиентов',rows:r.act.map(d=>{const k=calc(d);return {l:`${dmy(d.date)} ${d.title||''}${d.invoice?' №'+d.invoice:''}`,v:money(k.revenue),v2:k.expUZS?'+ '+sum(k.expUZS):''}})});
+  return tidy({title:`Отчёт ${dmy(r.from)} — ${dmy(r.to)}`,sub:'Работа · три кассы',sections:S}); }
+function dealSpec(d){ const k=calc(d);
+  return tidy({title:`${d.invoice?'Инвойс № '+d.invoice+' · ':'Контракт · '}${d.title||''}`,sub:`${dmy(d.date)} · ${d.status==='closed'?'оплачен '+dmy(d.closed):'ждём оплату'}`,sections:[
+    {h:'Данные',rows:[{l:'Раздел',v:'Работа · контракты'},{l:'Инвойс №',v:d.invoice||'',b:1},{l:'Дата',v:dmy(d.date)},{l:'Направление',v:d.title||''},{l:'Клиент',v:d.client||''},{l:'Брутто / нетто',v:`${ff(k.gross)} / ${ff(k.net)} кг`},{l:'Мест',v:k.places?ff(k.places):''}]},
+    {h:'Расчёт',rows:[{l:`Приход: ${ff(k.gross)} × ${ff(k.price)}`,v:money(k.revenue)},{l:`Растаможка: ${ff(k.net)} × ${ff(num(d.customsRate))}${blank(d.customsFact)?'':' (по счёту)'}`,v:'−'+money(k.customs)},{l:'Сдача от растаможки сумами',v:k.change>0.004?sum(k.changeUZS):'',v2:k.change>0.004?ff(k.change)+' $':''},{l:'Айра (Аэро)',v:'−'+money(k.aero),v2:d.aeroKeep!==false?'касса №3':''},{l:`Авиаперевозка: ${ff(k.gross)} × ${ff(num(d.aviaRate))}${blank(d.aviaFact)?'':' (по счёту)'}`,v:'−'+money(k.avia),v2:d.aviaKeep!==false?'касса №2':''},{l:`Погрузка: ${ff(k.places)} мест`,v:k.load?sum(k.load):'',v2:k.byClient?'клиенту':''},{l:'Дельта',v:money(k.delta),b:1,keep:1},{l:'Клиент должен',v:money(k.revenue),v2:k.expUZS?'+ '+sum(k.expUZS):''},{l:'Клиент оплатил',v:d.status==='closed'?money(k.payUsd):'',v2:d.status==='closed'&&k.payUzs?'+ '+sum(k.payUzs):''}]}],formula:dealText(d)}); }
+let rMode=store.get('rMode','sum');
+function setRMode(m){ rMode=m; store.set('rMode',m); document.querySelectorAll('[data-rm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rm===m)); renderReport(); }
+document.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>setRMode(x.dataset.rm));
+function renderReport(){ if(!$('rFrom').value) return; const sp=reportSpec(), r=reportData();
+  let h=`<span class="b" style="grid-column:1/-1">${dmy(r.from)} — ${dmy(r.to)}</span>`;
+  sp.sections.filter(x=>!x.cols&&x.h!=='Ждём оплату от клиентов').forEach((sec,i)=>{ if(i) h+=`<span class="note" style="grid-column:1/-1;margin-top:6px">${esc(sec.h)}</span>`; sec.rows.forEach(x=>h+=`<span class="${x.b?'b':''}">${esc(x.l)}</span><span class="v ${x.b?'b':''}">${esc(x.v)}</span>`); });
+  $('rSum').innerHTML=h;
+  const months=[...new Set([...D.deals.map(d=>d.date.slice(0,7)),...D.ops.map(o=>o.date.slice(0,7)),today().slice(0,7)])].sort().reverse();
+  const cur=$('rMonth').value; $('rMonth').innerHTML='<option value="">—</option>'+months.map(m=>`<option value="${m}">${monthName(m)}</option>`).join(''); $('rMonth').value=months.includes(cur)?cur:'';
+  const n=r.deals.length; $('rModeNote').textContent=rMode==='sum'?'Все контракты за период вместе.':rMode==='each'?`Один файл, каждый контракт на своей странице: ${n} ${plural(n,'страница','страницы','страниц')}.`:`Общий отчёт и ${n} ${plural(n,'страница','страницы','страниц')} по контрактам.`; }
+function specText(sp){ const L=[sp.title]; sp.sections.forEach(sec=>{ L.push('',sec.h.toUpperCase()); if(sec.cols) sec.rows.forEach(r=>L.push(r.join(' | '))); else sec.rows.forEach(r=>L.push(`${r.l}: ${r.v}${r.v2?' '+r.v2:''}`)); }); return L.join('\n'); }
+$('rCopy').onclick=()=>copy(specText(reportSpec()));
+
+/* ---------- export PDF / Word ---------- */
+function specHTML(s){
+  const td='padding:6px 8px;border-bottom:1px solid #d9dfdb;vertical-align:top;', H='font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0D6A5A;margin:14px 0 4px';
+  let h=`<div style="font-family:Arial,Helvetica,sans-serif;color:#15201B;width:720px;padding:6px 10px;background:#fff"><div style="font-size:22px;font-weight:700">${esc(s.title)}</div><div style="font-size:12px;color:#5E6B64;margin:4px 0 12px">${esc(s.sub)}</div>`;
+  s.sections.forEach(sec=>{ h+=`<div style="${H}">${esc(sec.h)}</div>`;
+    if(sec.cols){ h+=`<table style="width:100%;border-collapse:collapse;font-size:11.5px"><tr>${sec.cols.map((c,i)=>`<th style="padding:5px;border-bottom:2px solid #0D6A5A;color:#5E6B64;text-align:${sec.num[i]?'right':'left'}">${esc(c)}</th>`).join('')}</tr>`;
+      sec.rows.forEach(r=>h+=`<tr style="page-break-inside:avoid">${r.map((v,i)=>`<td style="padding:5px;border-bottom:1px solid #d9dfdb;text-align:${sec.num[i]?'right':'left'};white-space:nowrap">${esc(v)}</td>`).join('')}</tr>`);
+      if(sec.foot) h+=`<tr>${sec.foot.map((v,i)=>`<td style="padding:5px;font-weight:700;background:#F3F5F2;text-align:${sec.num[i]?'right':'left'}">${esc(v)}</td>`).join('')}</tr>`;
+      h+='</table>'; return; }
+    h+='<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><col style="width:56%"><col style="width:24%"><col style="width:20%">';
+    sec.rows.forEach(r=>h+=`<tr style="page-break-inside:avoid"><td style="${td}${r.b?'font-weight:700;':''}">${esc(r.l)}</td><td style="${td}text-align:right;white-space:nowrap;${r.b?'font-weight:700;':''}">${esc(r.v)}</td><td style="${td}text-align:right;color:#5E6B64">${esc(r.v2||'')}</td></tr>`);
+    h+='</table>'; });
+  if(s.formula) h+=`<div style="${H}">Расчёт как в записях</div><pre style="font-family:'Courier New',monospace;font-size:12px;background:#F3F5F2;padding:10px;border-radius:6px;white-space:pre-wrap;margin:0">${esc(s.formula)}</pre>`;
+  return h+`<div style="font-size:10px;color:#93A39B;margin-top:16px">Сформировано ${dmy(today())}</div></div>`;
+}
+const xe=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wR=(t,o={})=>{ const f=o.font||'Arial'; return `<w:r><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/>${o.b?'<w:b/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${o.sz||21}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`; };
+const wP=(t,o={},jc,after=80)=>`<w:p><w:pPr><w:spacing w:before="0" w:after="${after}"/>${jc?`<w:jc w:val="${jc}"/>`:''}</w:pPr>${wR(t,o)}</w:p>`;
+function specDocBody(s){ const total=9906; let b=wP(s.title,{b:1,sz:34},null,60)+wP(s.sub,{sz:19,color:'5E6B64'},null,200);
+  const B='<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/></w:tblBorders>';
+  const tbl=(ws,rows)=>`<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/>${B}<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+  const cell=(t,w,jc,o)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.shade?'<w:shd w:val="clear" w:color="auto" w:fill="F3F5F2"/>':''}</w:tcPr>${wP(t,o,jc,0)}</w:tc>`;
+  s.sections.forEach(sec=>{ b+=`<w:p><w:pPr><w:spacing w:before="240" w:after="80"/></w:pPr>${wR(sec.h.toUpperCase(),{b:1,sz:18,color:'0D6A5A'})}</w:p>`;
+    if(sec.cols){ const ws=sec.cols.map(()=>Math.floor(total/sec.cols.length)); let rows=`<w:tr><w:trPr><w:tblHeader/></w:trPr>${sec.cols.map((c,i)=>cell(c,ws[i],sec.num[i]?'right':null,{b:1,sz:16,color:'5E6B64',shade:1})).join('')}</w:tr>`;
+      sec.rows.forEach(r=>rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,i)=>cell(v,ws[i],sec.num[i]?'right':null,{sz:17})).join('')}</w:tr>`);
+      if(sec.foot) rows+=`<w:tr>${sec.foot.map((v,i)=>cell(v,ws[i],sec.num[i]?'right':null,{b:1,sz:17,shade:1})).join('')}</w:tr>`; b+=tbl(ws,rows); return; }
+    const ws=[5300,2500,2106]; let rows=''; sec.rows.forEach(r=>rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(r.l,ws[0],null,{b:r.b})}${cell(r.v,ws[1],'right',{b:r.b})}${cell(r.v2||'',ws[2],'right',{color:'5E6B64',sz:19})}</w:tr>`); b+=tbl(ws,rows); });
+  if(s.formula){ b+=`<w:p><w:pPr><w:spacing w:before="240" w:after="80"/></w:pPr>${wR('РАСЧЁТ КАК В ЗАПИСЯХ',{b:1,sz:18,color:'0D6A5A'})}</w:p>`; s.formula.split('\n').forEach(x=>b+=wP(x,{font:'Courier New',sz:19},null,20)); }
+  b+=wP('Сформировано '+dmy(today()),{sz:16,color:'93A39B'},null,0);
+  return b; }
+function specDoc(list){ const b=list.map(specDocBody).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`; }
+async function docxBlob(s){ const list=Array.isArray(s)?s:[s]; const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml',specDoc(list)); return z.generateAsync({type:'blob'}); }
+async function pdfBlob(s){ const list=Array.isArray(s)?s:[s]; const host=document.createElement('div'); host.style.cssText='position:absolute;left:-10000px;top:0;width:740px;background:#fff'; host.innerHTML='<div style="background:#fff;width:740px">'+list.map(specHTML).join('<div class="html2pdf__page-break"></div>')+'</div>'; document.body.appendChild(host);
+  try{ return await html2pdf().set({margin:[10,8,12,8],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:760},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(host.firstElementChild).outputPdf('blob'); } finally{ host.remove(); } }
+const safeName=t=>t.replace(/[\\/:*?"<>|]/g,'').trim();
+async function exportSpec(spec,base,kind,btn){
+  if(!DL){ toast('Скачивание файлов здесь недоступно. Можно скопировать текст.'); return; }
+  if(typeof JSZip==='undefined'||typeof html2pdf==='undefined'){ toast('Модуль экспорта не загрузился'); return; }
+  const old=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='Готовлю…'}
+  try{ const blob=kind==='pdf'?await pdfBlob(spec):await docxBlob(spec); await DL.save({filename:safeName(base)+'.'+kind,data:blob}); toast('Файл сохранён'); }
+  catch(e){ const c=e&&e.code; if(c==='declined'){} else if(c==='host_unavailable') toast('Это приложение не сохраняет файлы. Откройте страницу в браузере'); else toast('Не получилось сохранить файл'); }
+  finally{ if(btn){btn.disabled=false;btn.textContent=old} } }
+
+const cBase=d=>`${d.invoice?'Инвойс '+d.invoice:'Контракт'} ${dmy(d.date)} ${d.title||''}`;
+document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{ const [w,kind]=b.dataset.exp.split('-');
+  if(w==='rep'){ const r=reportData(), each=r.deals.map(({d})=>dealSpec(d)); if(rMode!=='sum'&&!each.length){toast('За период нет контрактов');return}
+    exportSpec(rMode==='sum'?[reportSpec()]:rMode==='each'?each:[reportSpec(),...each],`Отчёт ${dmy(r.from)}-${dmy(r.to)}${rMode==='each'?' по контрактам':rMode==='both'?' полный':''}`,kind,b); }
+  else if(w==='arc'){ const d=D.deals.find(x=>x.id===aSel); if(d) exportSpec(dealSpec(d),cBase(d),kind,b); }
+  else if(w==='frm') exportSpec(dealSpec(F),cBase(F),kind,b); });
+
+/* ===== settings & backup ===== */
+const SP={price:'sPrice',customs:'sCustoms',avia:'sAvia',aero:'sAero',load:'sLoad',saud:'sSaud',airbill:'sAirbill'};
+const S0={date:'s0date',usd:'s0usd',uzs:'s0uzs',avia:'s0avia',saud:'s0saud',air:'s0air',aero:'s0aero'};
+$('setBtn').onclick=()=>{ const h=$('settings').hidden; $('settings').hidden=!h; $('setBtn').setAttribute('aria-expanded',h); for(const k in SP) $(SP[k]).value=D.prefs[k]; for(const k in S0) $(S0[k]).value=D.start[k]; };
+$('setClose').onclick=()=>{$('settings').hidden=true;$('setBtn').setAttribute('aria-expanded','false')};
+for(const k in SP) $(SP[k]).oninput=()=>{ D.prefs[k]=$(SP[k]).value; save(); };
+for(const k in S0) $(S0[k]).addEventListener(k==='date'?'change':'input',()=>{ D.start[k]=$(S0[k]).value||(k==='date'?today():'0'); save(); renderHome(); });
+$('wipe').onclick=()=>{$('wipeAsk').hidden=false}; $('wipeNo').onclick=()=>{$('wipeAsk').hidden=true};
+$('wipeYes').onclick=()=>{ D=emptyData(D.prefs); F=null; store.set('draft',null); save(); $('wipeAsk').hidden=true; $('settings').hidden=true; go('home'); toast('Все данные удалены'); };
+let DL=null; (async()=>{ try{ DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null; }catch(e){ DL=null; } })();
+$('bkOut').onclick=async()=>{ const text=JSON.stringify({app:'kassa3',saved:new Date().toISOString(),data:D},null,1);
+  if(!DL){ copy(text); toast('Сохранение файлов недоступно: данные скопированы текстом'); return; }
+  try{ await DL.save({filename:`kassa-${today()}.json`,data:text}); toast('Резервная копия сохранена'); }catch(e){ if(!(e&&e.code==='declined')) toast('Не получилось сохранить файл'); } };
+let pending=null;
+$('bkIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const j=JSON.parse(await f.text()); if(j.app!=='kassa3'||!j.data) throw 0; pending=j.data; $('bkInfo').textContent=`Файл от ${new Date(j.saved).toLocaleString('ru-RU')}: контрактов ${j.data.deals.length}. Текущие данные будут заменены.`; $('bkAsk').hidden=false; }
+  catch(_){ toast('Это не файл резервной копии этой версии'); } };
+$('bkNo').onclick=()=>{pending=null;$('bkAsk').hidden=true};
+$('bkYes').onclick=()=>{ D=pending; save(); pending=null; $('bkAsk').hidden=true; render(); toast('Данные загружены'); };
+
+const ICON_SVG={
+ A:{name:'Касса и чек',svg:`<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#0D6A5A"/><path d="M34 26 H70 V80 L66 76 L62 80 L58 76 L54 80 L50 76 L46 80 L42 76 L38 80 L34 76 Z" fill="#FFFFFF"/><rect x="40" y="34" width="24" height="4" rx="2" fill="#0D6A5A"/><rect x="40" y="44" width="18" height="3" rx="1.5" fill="#9DB8AE"/><rect x="40" y="51" width="22" height="3" rx="1.5" fill="#9DB8AE"/><rect x="40" y="58" width="14" height="3" rx="1.5" fill="#9DB8AE"/><circle cx="70" cy="70" r="15" fill="#F2A93B" stroke="#0D6A5A" stroke-width="3"/><text x="70" y="76.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="18" fill="#0D6A5A">$</text></svg>`},
+ B:{name:'Авиагруз',svg:`<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#16324F"/><path d="M28 52 L54 42 L80 52 L54 62 Z" fill="#F7C873"/><path d="M28 52 L54 62 L54 86 L28 76 Z" fill="#E09A3A"/><path d="M80 52 L54 62 L54 86 L80 76 Z" fill="#C97F24"/><path d="M41 47 L67 57 L67 66 L63 64.5 L63 58.5 L37 48.5 Z" fill="#FFFFFF" opacity=".85"/><path d="M30 34 Q46 22 66 28" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="4 4" stroke-linecap="round" opacity=".7"/><g transform="translate(74 30) rotate(-25)" fill="#FFFFFF"><path d="M14 0 C14 -1.6 12.4 -2.4 10 -2.4 L-12 -2.2 L-15 -7 L-17.5 -7 L-15.6 -1.6 L-15.6 1.6 L-17.5 7 L-15 7 L-12 2.2 L10 2.4 C12.4 2.4 14 1.6 14 0 Z M2 -2.3 L-6 -14 L-2.5 -14 L7 -2.3 Z M2 2.3 L-6 14 L-2.5 14 L7 2.3 Z"/></g></svg>`},
+ C:{name:'Весы',svg:`<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#2E5E3E"/><rect x="52" y="30" width="4" height="46" rx="2" fill="#FFFFFF"/><rect x="40" y="76" width="28" height="5" rx="2.5" fill="#FFFFFF"/><rect x="26" y="34" width="56" height="4" rx="2" fill="#FFFFFF" transform="rotate(-8 54 36)"/><circle cx="54" cy="29" r="4.5" fill="#F2A93B"/><path d="M29 40 L22 58 M29 40 L36 58" stroke="#FFFFFF" stroke-width="1.8" fill="none"/><path d="M19 58 H39 A10 6 0 0 1 19 58 Z" fill="#FFFFFF"/><rect x="23" y="49" width="12" height="9" rx="1.5" fill="#F7C873"/><path d="M79 33 L72 51 M79 33 L86 51" stroke="#FFFFFF" stroke-width="1.8" fill="none"/><path d="M69 51 H89 A10 6 0 0 1 69 51 Z" fill="#FFFFFF"/><circle cx="79" cy="45" r="6" fill="#F2A93B"/><text x="79" y="48.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#2E5E3E">$</text></svg>`},
+ D:{name:'Сум и доллар',svg:`<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#F4EFE4"/><path d="M0 108 L108 0 L108 108 Z" fill="#0D6A5A"/><text x="38" y="55" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="34" fill="#0D6A5A">$</text><text x="70" y="78" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="17" fill="#F4EFE4">сўм</text></svg>`},
+ E:{name:'Фрукт и рост',svg:`<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#1E2B26"/><path d="M52 30 C70 28 82 44 78 62 C74 80 54 86 42 78 C30 70 30 50 38 40 C42 34 46 31 52 30 Z" fill="#F2A93B"/><path d="M50 46 C58 44 66 50 66 58" fill="none" stroke="#FFD58A" stroke-width="3" stroke-linecap="round"/><path d="M52 30 C52 22 58 18 66 18 C66 26 60 30 52 30 Z" fill="#5FB36B"/><path d="M52 30 L50 24" stroke="#3B7A45" stroke-width="2" stroke-linecap="round"/><circle cx="74" cy="74" r="14" fill="#FFFFFF"/><path d="M74 82 V67 M67.5 72.5 L74 66 L80.5 72.5" fill="none" stroke="#1E7A3C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}};
+/* ===== Android app bridge ===== */
+const APP=window.AndroidApp||null;
+if(APP){
+  DL={ save:({filename,data})=>new Promise(async(res,rej)=>{ try{ const bl=data instanceof Blob?data:new Blob([data]); const u=new Uint8Array(await bl.arrayBuffer()); let bin=''; for(let i=0;i<u.length;i+=0x8000) bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+      const r=APP.saveFile(filename,btoa(bin)); r==='ok'?res({status:'saved'}):rej({code:'unavailable',message:r}); }catch(e){ rej({code:'unavailable',message:String(e)}); } }) };
+  $('iconSetWrap').hidden=false;
+  const renderIcons=()=>{ let cur='A'; try{cur=APP.getIcon()}catch(e){}
+    $('iconPick').innerHTML=Object.entries(ICON_SVG).map(([k,v])=>`<button data-icon="${k}" aria-pressed="${k===cur}">${v.svg}<span>${k}. ${esc(v.name)}</span></button>`).join('');
+    $('iconPick').querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{ try{APP.setIcon(b.dataset.icon); toast('Иконка изменена');}catch(e){toast('Не получилось сменить иконку')} renderIcons(); }); };
+  renderIcons();
+  const dark=()=>{ try{ APP.setDarkBars(!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)); }catch(e){} }; dark();
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',dark); }catch(e){}
+  window.__appLaunch=a=>{ $('settings').hidden=true; if(a==='add'){ newForm(); go('form'); } else go('home'); };
+  window.__pushWidget=()=>render();
+  // fetch CBU rate on start (silently)
+  setTimeout(()=>{ try{ $('hRateCbu').click(); }catch(e){} },400);
+}
+
+/* ===== render ===== */
+function render(){ renderHome(); if(view==='form') calcForm(); if(view==='archive') renderArchive(); if(view==='cash'){ renderCash(); xc(); }
+  if(window.AndroidApp&&window.AndroidApp.updateWidget){ try{ const {bal}=ledger(); window.AndroidApp.updateWidget(JSON.stringify({k1:money(bal.usd),k1uzs:sum(bal.uzs),k2:money(bal.avia+bal.saud+bal.air),k3:money(bal.aero),active:D.deals.filter(d=>d.status!=='closed').map(d=>({t:d.title,d:dmyShort(d.date),delta:ff(calc(d).delta)}))})); }catch(e){} } }
+setRMode(rMode); setPeriod(store.get('rp','m')||'m'); setXK(xk);
+save(); if(F) fillForm(); go('home');
+if(APP){ try{ const a=APP.getLaunchAction(); if(a) setTimeout(()=>window.__appLaunch(a),60); }catch(e){} }
+window.__k3={ledger,calc,dealText,data:()=>D,reportSpec,dealSpec,reportData};
+window.__k3pdf=pdfBlob; window.__k3docx=docxBlob;
+})();
+</script>
