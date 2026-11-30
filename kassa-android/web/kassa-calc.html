@@ -148,6 +148,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .wdg .wt i{width:11px;height:11px;border:1.5px solid var(--muted);border-radius:3px;flex:none}
 .wplus{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700;flex:none}
 .wrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-end}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.dtbl{border-collapse:collapse;font-size:.82rem;min-width:760px;width:100%}
+.dtbl th{position:sticky;top:0;background:var(--bg);color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dtbl td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.dtbl td.n,.dtbl th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dtbl tbody tr{cursor:pointer}
+.dtbl tbody tr:hover,.dtbl tbody tr.sel{background:var(--accent-soft)}
+.dtbl tfoot td{font-weight:700;background:var(--bg)}
+.dtbl mark{background:var(--warn-soft);color:inherit;border-radius:3px}
 .iconpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .iconpick button{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--fg);font:600 .68rem var(--sans)}
 .iconpick button svg{width:100%;max-width:56px;aspect-ratio:1;border-radius:12px;display:block}
@@ -219,8 +228,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
     <section class="block">
       <h2>Сделка</h2>
       <div class="grid2">
-        <label class="field"><span>Клиент / направление</span><input id="dClient" placeholder="Пхукет"></label>
+        <label class="field"><span>Номер инвойса</span><input id="dInvoice" placeholder="например 2611-03"></label>
         <label class="field"><span>Дата</span><input id="dDate" type="date"></label>
+      </div>
+      <div class="note neg" id="dInvDup" hidden></div>
+      <div class="grid2">
+        <label class="field"><span>Название / направление</span><input id="dTitle" placeholder="Пхукет"></label>
+        <label class="field"><span>Клиент (имя)</span><input id="dClient" placeholder="Имя клиента или компании"></label>
       </div>
       <div class="grid2">
         <label class="field"><span>Курс на дату, сум за $</span><input id="dRate" class="num" inputmode="decimal"></label>
@@ -307,7 +321,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
   <div class="pane" id="pane-deals" hidden>
     <section class="block">
       <div class="row"><h2>Все сделки</h2><button class="btn sm" id="newDeal2">+ Новая</button></div>
-      <div class="list" id="dealList"></div>
+      <label class="field"><span>Поиск по номеру инвойса, клиенту или названию</span><input id="dealSearch" type="search" placeholder="№ инвойса, имя, направление"></label>
+      <div class="actions" id="dealFilter">
+        <button class="btn sm" data-f="all">Все</button><button class="btn sm" data-f="unpaid">Не оплачены</button><button class="btn sm" data-f="open">Не отгружены</button><button class="btn sm" data-f="closed">Закрыты</button>
+      </div>
+      <div class="tblwrap"><table class="dtbl" id="dealTable"></table></div>
+      <div class="note" id="dealCount"></div>
+      <div class="actions exp"><button class="btn" data-exp="list-pdf">Таблица в PDF</button><button class="btn" data-exp="list-docx">Таблица в Word</button></div>
+      <div class="note expNote"></div>
+      <div id="dealRowActions"></div>
     </section>
   </div>
 
@@ -555,13 +577,13 @@ document.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{setProfile(b.
 
 /* ================= WORK ================= */
 const L = (name,vendor,basis,rate,cur='USD') => ({id:uid(),name,vendor,basis,rate,cur,fact:'',paid:false});
-function newDeal(){ return {id:uid(), client:'', date:today(), rate:String(R().usd), gross:'', net:'', places:'', price:'4.5', priceBasis:'gross',
+function newDeal(){ return {id:uid(), invoice:'', title:'', client:'', date:today(), rate:String(R().usd), gross:'', net:'', places:'', price:'4.5', priceBasis:'gross',
   lines:[L('Растаможка','Ася','net','1.3'),L('Авиакомпания','Центрум','gross','2.4'),L('Аэро','Аэро','fixed','400'),L('Склад / вывоз товара','Дельта','fixed','')],
   shipped:'', loadRate:'5000', loadFact:'', loadMe:false, delivery:'', deliveryCur:'UZS', delMe:false, shippedFlag:false,
   recvGoodsUSD:'', recvGoodsUZS:'', recvLogUZS:'', recvLogUSD:'', note:''}; }
 let W = store.get('work', null);
 if(!W){
-  const d=newDeal(); Object.assign(d,{client:'Пхукет',date:'2026-11-20',gross:'1029.5',net:'915',price:'4.5',priceBasis:'gross'});
+  const d=newDeal(); Object.assign(d,{title:'Пхукет',date:'2026-11-20',gross:'1029.5',net:'915',price:'4.5',priceBasis:'gross'});
   d.lines[0].fact='1190';
   W={cash0:{amt:'5799',date:'2026-11-20'}, deals:[d], payments:[], splits:[]};
 }
@@ -612,7 +634,7 @@ function renderWorkBar(){
 }
 
 /* deal editor */
-const DF={client:'dClient',date:'dDate',rate:'dRate',gross:'dGross',net:'dNet',places:'dPlaces',price:'dPrice',priceBasis:'dPriceBasis',clientKg:'dClientKg',
+const DF={invoice:'dInvoice',title:'dTitle',client:'dClient',date:'dDate',rate:'dRate',gross:'dGross',net:'dNet',places:'dPlaces',price:'dPrice',priceBasis:'dPriceBasis',clientKg:'dClientKg',
   shipped:'dShipped',loadRate:'dLoadRate',loadFact:'dLoadFact',delivery:'dDelivery',deliveryCur:'dDeliveryCur',
   recvGoodsUSD:'dRecvGoodsUSD',recvGoodsUZS:'dRecvGoodsUZS',recvLogUZS:'dRecvLogUZS',recvLogUSD:'dRecvLogUSD',note:'dNote'};
 const DFLAG={loadMe:'dLoadMe',delMe:'dDelMe',shippedFlag:'dShippedFlag'};
@@ -644,7 +666,7 @@ function dealFormula(d,c,before){
     let s=l.basis==='fixed'?`${lineName(l)}: ${fmt(l.calcAmt)}${cur}`:`${lineName(l)}: ${fq(l.qty)} × ${fq(num(l.rate))} = ${fmt(l.calcAmt)}${cur}`;
     if(l.manual) s+=` → по счёту ${fmt(l.amt)}${cur}`; if(l.cur!=='USD') s+=` = ${usd(l.usd)}`; return s; };
   const used=c.lines.filter(l=>l.amt), out=[];
-  out.push(`${dmy(d.date)} ${d.client||''}`.trim());
+  out.push(`${dmy(d.date)} ${d.title||''}${d.client?(d.title?' · ':'')+d.client:''}${d.invoice?' · инвойс № '+d.invoice:''}`.trim());
   out.push(`Приход: ${fq(c.priceKg)} × ${fq(c.price)} = ${fmt(c.revenue)}`);
   out.push('Расход:'); used.forEach(l=>out.push('  '+lineTxt(l)));
   c.lines.filter(l=>!l.amt&&(l.vendor||l.name)).forEach(l=>out.push('  '+lineName(l)+': —'));
@@ -656,6 +678,8 @@ function calcDraft(){
   const c=computeDeal(draft), u=c.rate;
   $('cRevenue').textContent=`${fq(c.priceKg)} кг × ${fmt(c.price)} = ${usd(c.revenue)}`;
   $('dClientKgWrap').hidden=draft.priceBasis!=='custom';
+  { const inv=String(draft.invoice||'').trim(), dup=inv&&W.deals.find(x=>x.id!==draft.id&&String(x.invoice||'').trim().toLowerCase()===inv.toLowerCase());
+    $('dInvDup').hidden=!dup; if(dup) $('dInvDup').textContent=`Инвойс № ${inv} уже есть: ${dealName(dup)} от ${dmy(dup.date)}`; }
   { const kgLines=c.lines.filter(l=>BASIS_WORD[l.basis]&&(l.vendor||l.name));
     $('cBases').innerHTML='<div class="k" style="grid-column:1/-1"><span class="sub">Кто от какого веса считается</span></div>'
       +`<div class="k">Клиент</div><div class="v">${fq(c.priceKg)} кг</div><div class="u"><span class="pill">${BASIS_WORD[draft.priceBasis]||'брутто'}</span></div>`
@@ -709,20 +733,48 @@ $('copyDeal').onclick=()=>copy(dealText(draft));
 
 /* deals list */
 let pendingDealDel=null;
-const fileBase = d => `Сделка ${dmy(d.date)} ${(d.client||'').replace(/[\\/:*?"<>|]/g,'')}`.trim();
+const dealName = d => d.title||d.client||'Без названия';
+const dealWho = d => (d.title&&d.client)?d.client:'';
+const fileBase = d => (`${d.invoice?'Инвойс '+d.invoice+' ':'Сделка '}${dmy(d.date)} ${dealName(d)}`).replace(/[\\/:*?"<>|]/g,'').trim();
+let dealQuery='', dealFilt=store.get('dealFilt','all'), selDeal=null;
+$('dealSearch').oninput=()=>{dealQuery=$('dealSearch').value.trim().toLowerCase();renderDealList()};
+document.querySelectorAll('#dealFilter [data-f]').forEach(b=>b.onclick=()=>{dealFilt=b.dataset.f;store.set('dealFilt',dealFilt);renderDealList()});
+function filteredDeals(){
+  return W.deals.map(d=>({d,c:computeDeal(d)})).filter(({d,c})=>{
+    if(dealQuery){ const hay=[d.invoice,d.title,d.client].join(' ').toLowerCase(); if(!hay.includes(dealQuery)) return false; }
+    if(dealFilt==='unpaid') return d.shippedFlag&&!c.paid; if(dealFilt==='open') return !d.shippedFlag; if(dealFilt==='closed') return d.shippedFlag&&c.paid; return true;
+  }).sort((a,b)=>b.d.date.localeCompare(a.d.date)||String(b.d.invoice||'').localeCompare(String(a.d.invoice||''),'ru',{numeric:true}));
+}
+const hl=t=>{ const v=esc(t||''); if(!dealQuery||!t) return v||'—'; const i=String(t).toLowerCase().indexOf(dealQuery); if(i<0) return v; const raw=String(t); return esc(raw.slice(0,i))+'<mark>'+esc(raw.slice(i,i+dealQuery.length))+'</mark>'+esc(raw.slice(i+dealQuery.length)); };
 function renderDealList(){
-  const box=$('dealList'); const list=W.deals.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  if(!list.length){box.innerHTML='<div class="empty">Сделок пока нет.</div>';return}
-  box.innerHTML='';
-  list.forEach(d=>{ const c=computeDeal(d); const el=document.createElement('div'); el.className='arch';
-    el.innerHTML=`<div><b>${esc(d.client||'Без названия')}</b> <span class="pill ${c.cls}">${c.status}</span><small class="num">${dmy(d.date)} · ${fq(c.gross)} кг · прибыль ${usd(c.profit)}${c.goodsDebt>0.005?' · клиент должен '+usd(c.goodsDebt):''}${c.logDebtUZS>0.5?' + '+uzs(c.logDebtUZS):''}</small></div>
-      <div class="actions"><button class="btn sm" data-a="open">Открыть</button><button class="btn sm" data-a="pdf">PDF</button><button class="btn sm" data-a="docx">Word</button><button class="btn ${pendingDealDel===d.id?'danger sm':'x'}" data-a="del">${pendingDealDel===d.id?'Удалить?':'✕'}</button></div>`;
-    el.querySelector('[data-a=open]').onclick=()=>openDeal(d);
-    el.querySelector('[data-a=pdf]').onclick=e=>exportSpec(dealSpec(d),fileBase(d),'pdf',e.target);
-    el.querySelector('[data-a=docx]').onclick=e=>exportSpec(dealSpec(d),fileBase(d),'docx',e.target);
-    el.querySelector('[data-a=del]').onclick=()=>{ if(pendingDealDel===d.id){ W.deals=W.deals.filter(x=>x.id!==d.id); pendingDealDel=null; saveW(); renderAll(); renderDealList(); toast('Сделка удалена'); } else { pendingDealDel=d.id; renderDealList(); } };
-    box.appendChild(el); });
+  document.querySelectorAll('#dealFilter [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===dealFilt));
+  const rows=filteredDeals(), tb=$('dealTable');
+  tb.innerHTML=`<thead><tr><th>Инвойс №</th><th>Дата</th><th>Название</th><th>Клиент</th><th class="n">Брутто, кг</th><th class="n">Приход $</th><th class="n">Расход $</th><th class="n">Прибыль $</th><th class="n">Долг клиента $</th><th>Статус</th></tr></thead>`;
+  const body=document.createElement('tbody'); let T={g:0,r:0,c:0,p:0,debt:0};
+  rows.forEach(({d,c})=>{ T.g+=c.gross;T.r+=c.revenue;T.c+=c.costs;T.p+=c.profit;T.debt+=Math.max(0,c.goodsDebt);
+    const tr=document.createElement('tr'); if(selDeal===d.id) tr.className='sel';
+    tr.innerHTML=`<td><b>${hl(d.invoice)}</b></td><td class="num">${dmy(d.date)}</td><td>${hl(d.title)}</td><td>${hl(d.client)}</td><td class="n">${fq(c.gross)}</td><td class="n">${fmt(c.revenue)}</td><td class="n">${fmt(c.costs)}</td><td class="n ${c.profit>=0?'pos':'neg'}">${fmt(c.profit)}</td><td class="n">${c.goodsDebt>0.005?fmt(c.goodsDebt):'—'}</td><td><span class="pill ${c.cls}">${c.status}</span></td>`;
+    tr.onclick=()=>{selDeal=d.id;pendingDealDel=null;renderDealList()}; body.appendChild(tr); });
+  tb.appendChild(body);
+  if(rows.length>1){ const tf=document.createElement('tfoot'); tf.innerHTML=`<tr><td colspan="4">Итого: ${rows.length}</td><td class="n">${fq(T.g)}</td><td class="n">${fmt(T.r)}</td><td class="n">${fmt(T.c)}</td><td class="n">${fmt(T.p)}</td><td class="n">${fmt(T.debt)}</td><td></td></tr>`; tb.appendChild(tf); }
+  $('dealCount').textContent=W.deals.length?(rows.length?`Показано ${rows.length} из ${W.deals.length}. Нажмите на строку, чтобы открыть, скачать или удалить сделку.`:'Ничего не найдено. Проверьте номер инвойса или сбросьте фильтр.'):'Сделок пока нет. Нажмите «+ Новая».';
+  const box=$('dealRowActions'); const sel=rows.find(x=>x.d.id===selDeal);
+  if(!sel){ box.innerHTML=''; setExportVisibility(); return; }
+  const d=sel.d;
+  box.innerHTML=`<div class="confirm" style="justify-content:space-between"><span><b>${esc(d.invoice?'№ '+d.invoice+' · ':'')}${esc(dealName(d))}</b> <span class="note">${dmy(d.date)}${d.client&&d.title?' · '+esc(d.client):''}</span></span><span class="actions"><button class="btn sm primary" data-a="open">Открыть</button><button class="btn sm" data-a="pdf">PDF</button><button class="btn sm" data-a="docx">Word</button><button class="btn sm ${pendingDealDel===d.id?'danger':''}" data-a="del">${pendingDealDel===d.id?'Точно удалить?':'Удалить'}</button></span></div>`;
+  box.querySelector('[data-a=open]').onclick=()=>openDeal(d);
+  box.querySelector('[data-a=pdf]').onclick=e=>exportSpec(dealSpec(d),fileBase(d),'pdf',e.target);
+  box.querySelector('[data-a=docx]').onclick=e=>exportSpec(dealSpec(d),fileBase(d),'docx',e.target);
+  box.querySelector('[data-a=del]').onclick=()=>{ if(pendingDealDel===d.id){ W.deals=W.deals.filter(x=>x.id!==d.id); pendingDealDel=null; selDeal=null; saveW(); renderAll(); renderDealList(); toast('Сделка удалена'); } else { pendingDealDel=d.id; renderDealList(); } };
   setExportVisibility();
+}
+function listSpec(){
+  const rows=filteredDeals(); let T={g:0,r:0,c:0,p:0,debt:0}; rows.forEach(({c})=>{T.g+=c.gross;T.r+=c.revenue;T.c+=c.costs;T.p+=c.profit;T.debt+=Math.max(0,c.goodsDebt)});
+  const fl={all:'все сделки',unpaid:'не оплаченные',open:'не отгруженные',closed:'закрытые'}[dealFilt];
+  return {title:'Сделки',sub:`Раздел: Работа · ${fl}${dealQuery?' · поиск «'+dealQuery+'»':''} · ${rows.length} шт.`,landscape:true,sections:[
+    {h:'Таблица сделок',cols:['Инвойс №','Дата','Название','Клиент','Брутто, кг','Приход $','Расход $','Прибыль $','Долг клиента $','Статус'],num:[0,0,0,0,1,1,1,1,1,0],
+     rows:rows.map(({d,c})=>[d.invoice||'—',dmy(d.date),d.title||'—',d.client||'—',fq(c.gross),fmt(c.revenue),fmt(c.costs),fmt(c.profit),c.goodsDebt>0.005?fmt(c.goodsDebt):'—',c.status]),
+     foot:['Итого','','','',fq(T.g),fmt(T.r),fmt(T.c),fmt(T.p),fmt(T.debt),'']}]};
 }
 
 /* work cash & debts */
@@ -732,7 +784,7 @@ $('wc0d').onchange=()=>{W.cash0.date=$('wc0d').value;saveW();renderAll()};
 $('pDate').value=today(); $('sDate').value=today();
 let pendingPayDel=null, pendingSplitDel=null, ppl=3; $('sPpl').value=3;
 function renderWCash(){
-  const ev=[]; W.deals.forEach(d=>ev.push({date:d.date,label:'Сделка: '+(d.client||'без названия'),v:computeDeal(d).profit}));
+  const ev=[]; W.deals.forEach(d=>ev.push({date:d.date,label:'Сделка: '+dealName(d)+(d.invoice?' · №'+d.invoice:''),v:computeDeal(d).profit}));
   W.splits.forEach(s=>ev.push({date:s.date,label:`Раздел прибыли на ${s.people}`,v:-num(s.amount)}));
   ev.sort((a,b)=>a.date.localeCompare(b.date));
   let run=num(W.cash0.amt); let h=`<div class="k">Начальная касса · ${dmy(W.cash0.date)}</div><div class="v">${usd(run)}</div><div class="u"></div>`;
@@ -755,7 +807,7 @@ function renderWCash(){
   const rb=$('recvList'), rs=receivables();
   if(!rs.length) rb.innerHTML='<div class="empty">Клиенты ничего не должны.</div>';
   else { rb.innerHTML=''; rs.forEach(({d,c})=>{ const el=document.createElement('div'); el.className='arch';
-    el.innerHTML=`<div><b>${esc(d.client||'Без названия')}</b> <span class="pill ${c.cls}">${c.status}</span><small class="num">${dmy(d.date)}${c.goodsDebt>0.005?' · за товар '+usd(c.goodsDebt):''}${c.logDebtUZS>0.5?' · за доставку/погрузку '+uzs(c.logDebtUZS):''}${c.logDebtUSD>0.005?' + '+usd(c.logDebtUSD):''}</small></div><button class="btn sm">Открыть</button>`;
+    el.innerHTML=`<div><b>${esc(dealName(d))}</b>${d.invoice?` <span class="num note">№ ${esc(d.invoice)}</span>`:''} <span class="pill ${c.cls}">${c.status}</span><small class="num">${dmy(d.date)}${c.goodsDebt>0.005?' · за товар '+usd(c.goodsDebt):''}${c.logDebtUZS>0.5?' · за доставку/погрузку '+uzs(c.logDebtUZS):''}${c.logDebtUSD>0.005?' + '+usd(c.logDebtUSD):''}</small></div><button class="btn sm">Открыть</button>`;
     el.querySelector('button').onclick=()=>openDeal(d); rb.appendChild(el); }); }
   renderSplitPreview();
   const sl=$('splitList'), ss=W.splits.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -817,18 +869,19 @@ function renderWReport(){
   $('wrVend').innerHTML=r.vend.length?r.vend.map(([k,v])=>row(esc(k),usd(v),r.costs?Math.round(v/r.costs*100)+'%':'')).join(''):'<div class="empty" style="grid-column:1/-1">Нет данных.</div>';
   const dl=$('wrDeals'); dl.innerHTML=r.deals.length?'':'<div class="empty">Сделок в этом месяце нет.</div>';
   r.deals.forEach(({d,c})=>{ const el=document.createElement('div'); el.className='arch';
-    el.innerHTML=`<div><b>${esc(d.client||'Без названия')}</b> <span class="pill ${c.cls}">${c.status}</span><small class="num">${dmy(d.date)} · ${fq(c.gross)} кг · приход ${usd(c.revenue)} · прибыль ${usd(c.profit)}</small></div><button class="btn sm">Открыть</button>`;
+    el.innerHTML=`<div><b>${esc(dealName(d))}</b>${d.invoice?` <span class="num note">№ ${esc(d.invoice)}</span>`:''} <span class="pill ${c.cls}">${c.status}</span><small class="num">${dmy(d.date)} · ${fq(c.gross)} кг · приход ${usd(c.revenue)} · прибыль ${usd(c.profit)}</small></div><button class="btn sm">Открыть</button>`;
     el.querySelector('button').onclick=()=>openDeal(d); dl.appendChild(el); });
 }
 function monthText(){ const r=monthData(); const Ls=[`Отчёт за ${MONTHS[r.mo-1]} ${r.y}`,`Сделок: ${r.deals.length}, брутто ${fq(r.gross)} кг`,`Приход: ${usd(r.revenue)}`,`Расходы: ${usd(r.costs)}`];
   r.cats.forEach(([k,v])=>Ls.push(`  ${k}: ${usd(v)}`)); Ls.push(`Прибыль: ${usd(r.profit)}`);
   Ls.push(`Касса: начало ${usd(r.cashStart)}, раздел ${usd(r.splitSum)}, конец ${usd(r.cashEnd)}`); Ls.push(`Оплачено поставщикам: ${usd(r.paySum)}`);
-  r.deals.forEach(({d,c})=>Ls.push(`${dmy(d.date)} ${d.client}: прибыль ${usd(c.profit)} (${c.status})`)); return Ls.join('\n'); }
+  r.deals.forEach(({d,c})=>Ls.push(`${dmy(d.date)}${d.invoice?' №'+d.invoice:''} ${dealName(d)}: прибыль ${usd(c.profit)} (${c.status})`)); return Ls.join('\n'); }
 $('copyWr').onclick=()=>copy(monthText());
 
 /* export: PDF / Word */
 function dealSpec(d){
   const c=computeDeal(d), before=cashAt(d.date,d.id), S=[];
+  S.push({h:'Данные',rows:[{l:'Раздел',v:'Работа · сделки'},{l:'Инвойс №',v:d.invoice||'—',b:1},{l:'Дата',v:dmy(d.date)},{l:'Название / направление',v:d.title||'—'},{l:'Клиент',v:d.client||'—'},{l:'Статус',v:c.status}]});
   S.push({h:'Груз',rows:[{l:'Брутто',v:fq(c.gross)+' кг'},{l:'Нетто',v:fq(c.net)+' кг'},{l:'Мест получено',v:fq(c.places)},{l:'Мест отгружено',v:fq(c.shipped)}]});
   S.push({h:'Приход',rows:[{l:`${d.priceBasis==='net'?'Нетто':d.priceBasis==='custom'?'Вес':'Брутто'} ${fq(c.priceKg)} кг × ${fmt(c.price)} $`,v:usd(c.revenue),b:1}]});
   S.push({h:'Расходы на товар',rows:[...c.lines.filter(l=>l.amt).map(l=>({l:lineName(l)+(l.basis==='fixed'?'':` · ${fq(l.qty)} × ${fq(num(l.rate))}`)+(l.manual?' (по счёту)':''),v:l.cur==='USD'?usd(l.amt):uzs(l.amt),v2:(l.cur!=='USD'?usd(l.usd)+' · ':'')+(l.paid?'оплачено':'не оплачено')})),{l:'Итого расходы',v:usd(c.costs),b:1}]});
@@ -838,7 +891,7 @@ function dealSpec(d){
     cl.push({l:'За доставку и погрузку: получено',v:uzs(num(d.recvLogUZS)),v2:num(d.recvLogUSD)?usd(num(d.recvLogUSD)):''}); cl.push({l:'За доставку и погрузку: остаток',v:uzs(c.logDebtUZS),v2:c.logUSD?usd(c.logDebtUSD):'',b:1}); }
   else cl.push({l:'Доставка и погрузка',v:'платит клиент'});
   S.push({h:'Расчёт с клиентом',rows:cl});
-  return {title:`Сделка: ${d.client||'без названия'}`,sub:`${dmy(d.date)} · курс 1 $ = ${fmt(c.rate)} сум · ${c.status}`,sections:S,foot:d.note?'Заметка: '+d.note:'',formula:dealFormula(d,c,before)};
+  return {title:`${d.invoice?'Инвойс № '+d.invoice+' · ':'Сделка · '}${dealName(d)}`,sub:`${dmy(d.date)}${d.client&&d.title?' · клиент: '+d.client:''} · курс 1 $ = ${fmt(c.rate)} сум · ${c.status}`,sections:S,foot:d.note?'Заметка: '+d.note:'',formula:dealFormula(d,c,before)};
 }
 function monthSpec(){
   const r=monthData();
@@ -847,17 +900,23 @@ function monthSpec(){
     {h:'Касса работы',rows:[{l:'На начало месяца',v:usd(r.cashStart)},{l:'+ Прибыль',v:usd(r.profit)},{l:'− Раздел прибыли',v:usd(r.splitSum)},{l:'На конец месяца',v:usd(r.cashEnd),b:1}]},
     {h:'Куда ушли расходы',rows:r.cats.map(([k,v])=>({l:k,v:usd(v),v2:r.costs?Math.round(v/r.costs*100)+'%':''}))},
     {h:'По поставщикам',rows:r.vend.map(([k,v])=>({l:k,v:usd(v)}))},
-    {h:'Сделки',rows:r.deals.map(({d,c})=>({l:`${dmy(d.date)} ${d.client||''}`,v:usd(c.profit),v2:`${fq(c.gross)} кг · ${c.status}`}))},
+    {h:'Сделки',rows:r.deals.map(({d,c})=>({l:`${dmy(d.date)}${d.invoice?' № '+d.invoice:''} ${dealName(d)}${dealWho(d)?' ('+dealWho(d)+')':''}`,v:usd(c.profit),v2:`${fq(c.gross)} кг · ${c.status}`}))},
     {h:'Раздел прибыли',rows:r.splits.length?r.splits.map(s=>({l:`${dmy(s.date)} на ${s.people}${s.names?' ('+s.names+')':''}`,v:usd(num(s.amount)),v2:'по '+usd(num(s.amount)/s.people)})):[{l:'Не было',v:''}]},
     {h:'Оплаты поставщикам',rows:r.pays.length?r.pays.map(p=>({l:`${dmy(p.date)} ${p.vendor}`,v:p.cur==='USD'?usd(num(p.amt)):uzs(num(p.amt)),v2:p.note||''})):[{l:'Не было',v:''}]},
-    {h:'Долги сейчас',rows:[...vendors().filter(v=>v.owed>0.005).map(v=>({l:'Мы должны: '+v.name,v:usd(v.owed)})),...receivables().map(({d,c})=>({l:'Клиент должен: '+(d.client||'')+' '+dmy(d.date),v:usd(Math.max(0,c.goodsDebt)),v2:c.logDebtUZS>0.5?uzs(c.logDebtUZS):''}))]}
+    {h:'Долги сейчас',rows:[...vendors().filter(v=>v.owed>0.005).map(v=>({l:'Мы должны: '+v.name,v:usd(v.owed)})),...receivables().map(({d,c})=>({l:'Клиент должен: '+dealName(d)+(d.invoice?' № '+d.invoice:'')+' '+dmy(d.date),v:usd(Math.max(0,c.goodsDebt)),v2:c.logDebtUZS>0.5?uzs(c.logDebtUZS):''}))]}
   ].filter(s=>s.rows.length),foot:''};
 }
 function specHTML(s){
   const td='padding:6px 8px;border-bottom:1px solid #d9dfdb;vertical-align:top;';
-  let h=`<div style="font-family:Arial,Helvetica,sans-serif;color:#15201B;width:720px;padding:6px 10px;background:#fff">
+  const W0=s.landscape?1060:720;
+  let h=`<div style="font-family:Arial,Helvetica,sans-serif;color:#15201B;width:${W0}px;padding:6px 10px;background:#fff">
     <div style="font-size:22px;font-weight:700">${esc(s.title)}</div><div style="font-size:12px;color:#5E6B64;margin:4px 0 12px">${esc(s.sub)}</div>`;
-  s.sections.forEach(sec=>{ h+=`<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0D6A5A;margin:14px 0 4px">${esc(sec.h)}</div><table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><col style="width:56%"><col style="width:22%"><col style="width:22%">`;
+  s.sections.forEach(sec=>{ if(sec.cols){ const th='padding:6px 6px;border-bottom:2px solid #0D6A5A;font-size:11px;color:#5E6B64;text-align:left;', tdc='padding:6px 6px;border-bottom:1px solid #d9dfdb;font-size:12px;';
+      h+=`<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0D6A5A;margin:14px 0 4px">${esc(sec.h)}</div><table style="width:100%;border-collapse:collapse"><tr>${sec.cols.map((c,i)=>`<th style="${th}${sec.num[i]?'text-align:right;':''}">${esc(c)}</th>`).join('')}</tr>`;
+      sec.rows.forEach(r=>{ h+=`<tr style="page-break-inside:avoid">${r.map((v,i)=>`<td style="${tdc}${sec.num[i]?'text-align:right;white-space:nowrap;':''}${i===0?'font-weight:700;':''}">${esc(v)}</td>`).join('')}</tr>`; });
+      if(sec.foot) h+=`<tr>${sec.foot.map((v,i)=>`<td style="${tdc}font-weight:700;background:#F3F5F2;${sec.num[i]?'text-align:right;white-space:nowrap;':''}">${esc(v)}</td>`).join('')}</tr>`;
+      h+='</table>'; return; }
+    h+=`<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0D6A5A;margin:14px 0 4px">${esc(sec.h)}</div><table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><col style="width:56%"><col style="width:22%"><col style="width:22%">`;
     sec.rows.forEach(r=>{ h+=`<tr style="page-break-inside:avoid"><td style="${td}${r.b?'font-weight:700;':''}">${esc(r.l)}</td><td style="${td}text-align:right;white-space:nowrap;${r.b?'font-weight:700;':''}">${esc(r.v)}</td><td style="${td}text-align:right;color:#5E6B64;white-space:nowrap">${esc(r.v2||'')}</td></tr>`; });
     h+='</table>'; });
   if(s.formula) h+=`<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0D6A5A;margin:14px 0 4px">Расчёт</div><pre style="font-family:'Courier New',monospace;font-size:12px;background:#F3F5F2;padding:10px;border-radius:6px;white-space:pre-wrap;margin:0">${esc(s.formula)}</pre>`;
@@ -873,6 +932,13 @@ function specDocXML(s){
   const cell=(t,w,jc,o)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${wPara(t,o,jc,0)}</w:tc>`;
   s.sections.forEach(sec=>{
     b+=`<w:p><w:pPr><w:spacing w:before="240" w:after="80"/></w:pPr>${wRun(sec.h.toUpperCase(),{b:1,sz:18,color:'0D6A5A'})}</w:p>`;
+    if(sec.cols){ const total=s.landscape?14838:9906, wts=sec.cols.map((c,i)=>[1.1,1,1.6,1.6,1,1.1,1.1,1.1,1.2,1.7][i]||1), sum=wts.reduce((a,x)=>a+x,0), ws=wts.map(x=>Math.floor(total*x/sum));
+      const cl=(t,i,o)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[i]}" w:type="dxa"/>${o.shade?'<w:shd w:val="clear" w:color="auto" w:fill="F3F5F2"/>':''}</w:tcPr>${wPara(t,{sz:17,...o},sec.num[i]?'right':null,0)}</w:tc>`;
+      b+=`<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:left w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:right w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/></w:tblBorders><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="60" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+      b+=`<w:tr><w:trPr><w:tblHeader/></w:trPr>${sec.cols.map((c,i)=>cl(c,i,{b:1,color:'5E6B64',shade:1})).join('')}</w:tr>`;
+      sec.rows.forEach(r=>{ b+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,i)=>cl(v,i,{b:i===0})).join('')}</w:tr>`; });
+      if(sec.foot) b+=`<w:tr>${sec.foot.map((v,i)=>cl(v,i,{b:1,shade:1})).join('')}</w:tr>`;
+      b+='</w:tbl>'; return; }
     b+=`<w:tbl><w:tblPr><w:tblW w:w="${W1+W2+W3}" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="D9DFDB"/></w:tblBorders><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W1}"/><w:gridCol w:w="${W2}"/><w:gridCol w:w="${W3}"/></w:tblGrid>`;
     sec.rows.forEach(r=>{ b+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(r.l,W1,null,{b:r.b})}${cell(r.v,W2,'right',{b:r.b})}${cell(r.v2||'',W3,'right',{color:'5E6B64',sz:19})}</w:tr>`; });
     b+='</w:tbl>';
@@ -880,7 +946,7 @@ function specDocXML(s){
   if(s.formula){ b+=`<w:p><w:pPr><w:spacing w:before="240" w:after="80"/></w:pPr>${wRun('РАСЧЁТ',{b:1,sz:18,color:'0D6A5A'})}</w:p>`; s.formula.split('\n').forEach(line=>b+=wPara(line,{font:'Courier New',sz:19},null,20)); }
   if(s.foot) b+=wPara(s.foot,{sz:20},null,80);
   b+=wPara('Сформировано '+dmy(today()),{sz:16,color:'93A39B'},null,0);
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr>${s.landscape?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>'}<w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 async function docxBlob(s){
   const z=new JSZip();
@@ -890,12 +956,12 @@ async function docxBlob(s){
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 async function pdfBlob(s){
-  const host=document.createElement('div'); host.style.cssText='position:fixed;left:-10000px;top:0;width:740px;background:#fff';
+  const host=document.createElement('div'); host.style.cssText=`position:absolute;left:-10000px;top:0;width:${s.landscape?1080:740}px;background:#fff`;
   host.innerHTML=specHTML(s); document.body.appendChild(host);
-  try{ return await html2pdf().set({margin:[10,8,12,8],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(host.firstElementChild).outputPdf('blob'); }
+  try{ return await html2pdf().set({margin:[10,8,12,8],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:s.landscape?1100:760},jsPDF:{unit:'mm',format:'a4',orientation:s.landscape?'landscape':'portrait'},pagebreak:{mode:['css','legacy']}}).from(host.firstElementChild).outputPdf('blob'); }
   finally{ host.remove(); }
 }
-window.__kcExport={dealSpec,monthSpec,docxBlob,pdfBlob,draftSpec:()=>dealSpec(draft)};
+window.__kcExport={listSpec,dealSpec,monthSpec,docxBlob,pdfBlob,draftSpec:()=>dealSpec(draft)};
 let DL=null, dlChecked=false;
 function setExportVisibility(){
   const libs=typeof JSZip!=='undefined'&&typeof html2pdf!=='undefined';
@@ -918,7 +984,7 @@ async function exportSpec(spec,base,kind,btn){
   finally{ if(btn){btn.disabled=false;btn.textContent=old} }
 }
 document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{ const [what,kind]=b.dataset.exp.split('-');
-  if(what==='deal') exportSpec(dealSpec(draft),fileBase(draft),kind,b); else { const r=monthData(); exportSpec(monthSpec(),`Отчёт ${MONTHS[r.mo-1]} ${r.y}`,kind,b); } });
+  if(what==='deal') exportSpec(dealSpec(draft),fileBase(draft),kind,b); else if(what==='list') exportSpec(listSpec(),`Сделки ${dmy(today())}`,kind,b); else { const r=monthData(); exportSpec(monthSpec(),`Отчёт ${MONTHS[r.mo-1]} ${r.y}`,kind,b); } });
 
 /* ================= LIFE ================= */
 let cash0 = store.get('cash0',null), entries = store.get('entries',null), tasks = store.get('tasks',null);
