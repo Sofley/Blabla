@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+def keystoreFile = rootProject.file('keystore/kassa-release.jks')
+
+android {
+    namespace 'uz.kassa.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'uz.kassa.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile keystoreFile
+            storePassword System.getenv('KASSA_STORE_PASSWORD') ?: ''
+            keyAlias 'kassa'
+            keyPassword System.getenv('KASSA_KEY_PASSWORD') ?: ''
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
