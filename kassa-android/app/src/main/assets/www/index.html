@@ -344,6 +344,33 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
       <div class="res" id="wcFlow"></div>
     </section>
     <section class="block">
+      <h2>Дополнительные расходы</h2>
+      <div class="note">Расходы работы вне сделок: оплата Сауду, аэрбиллы и другое. Они вычитаются из кассы работы. Суммы по умолчанию (Сауд, цена аэрбилла) меняются здесь же и запоминаются.</div>
+      <div class="kindsel" id="xKinds" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <button class="btn" data-xk="saud">Сауд</button><button class="btn" data-xk="airbill">Аэрбиллы</button><button class="btn" data-xk="other">Другое</button>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Дата оплаты</span><input id="xDate" type="date"></label>
+        <label class="field" id="xMonthWrap"><span>За какой месяц</span><input id="xMonth" type="month"></label>
+        <label class="field" id="xNameWrap" hidden><span>За что</span><input id="xName" placeholder="Например, связь, такси, склад"></label>
+      </div>
+      <div class="grid3" id="xAirWrap" hidden>
+        <label class="field"><span>Количество</span><input id="xQty" class="num" inputmode="numeric" placeholder="шт"></label>
+        <label class="field"><span>Цена за 1, $</span><input id="xPrice" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Инвойс № (необяз.)</span><input id="xInv"></label>
+      </div>
+      <div class="actions" id="xPriceBtns" hidden><span class="note">Быстро:</span><button class="btn sm" data-xp="15">15 $</button><button class="btn sm" data-xp="20">20 $</button><button class="btn sm" data-xp="25">25 $</button></div>
+      <div class="grid2" id="xAmtWrap">
+        <label class="field"><span id="xAmtLbl">Сумма</span><input id="xAmt" class="num" inputmode="decimal"></label>
+        <label class="field"><span>Валюта</span><select id="xCur"><option>USD</option><option>UZS</option></select></label>
+      </div>
+      <label class="field"><span>Заметка</span><input id="xNote"></label>
+      <div class="row"><div class="calc" id="xCalc" style="color:var(--fg)"></div><button class="btn primary" id="xAdd">Записать расход</button></div>
+      <h2 style="margin-top:6px">Записанные расходы</h2>
+      <div class="list" id="expList"></div>
+    </section>
+
+    <section class="block">
       <h2>Должны поставщикам</h2>
       <div class="note">Здесь начислено по сделкам минус оплаты. Платить можно траншами: если по счёту 10 000, а заплатили 7 000, остаток 3 000 будет здесь до следующего транша.</div>
       <div class="list" id="vendList"></div>
@@ -395,7 +422,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
     <section class="block result">
       <h2 id="wrTitle">Отчёт</h2>
       <div class="kpi">
-        <div><span>Заработали (прибыль)</span><b id="wrProfit"></b><span id="wrProfitSub" class="num"></span></div>
+        <div><span>Чистая прибыль</span><b id="wrProfit"></b><span id="wrProfitSub" class="num"></span></div>
         <div class="w"><span>Расходы на товар</span><b id="wrCost"></b><span id="wrCostSub" class="num"></span></div>
       </div>
       <div class="res" id="wrTable"></div>
@@ -584,18 +611,20 @@ let W = store.get('work', null);
 if(!W){
   const d=newDeal(); Object.assign(d,{title:'Пхукет',date:'2026-11-20',gross:'1029.5',net:'915',price:'4.5',priceBasis:'gross'});
   d.lines[0].fact='1190';
-  W={cash0:{amt:'5799',date:'2026-11-20'}, deals:[d], payments:[], splits:[]};
+  W={cash0:{amt:'5799',date:'2026-11-20'}, deals:[d], payments:[], splits:[], expenses:[], prefs:{}};
 }
+if(!W.expenses) W.expenses=[]; if(!W.prefs) W.prefs={};
+if(!W.prefs.saud) W.prefs.saud='500'; if(!W.prefs.airbill) W.prefs.airbill='15';
 let draft = store.get('draft', null) || clone(W.deals[0]);
 const saveW = () => { store.set('work',W); store.set('draft',draft); };
 
-const BASIS={gross:'брутто, кг',net:'нетто, кг',custom:'свой вес, кг',places:'места',fixed:'сумма'};
+const BASIS={gross:'брутто, кг',net:'нетто, кг',custom:'свой вес, кг',places:'места',pcs:'штук',fixed:'сумма'};
 const BASIS_WORD={gross:'брутто',net:'нетто',custom:'свой вес'};
 function computeDeal(d){
   const rate=num(d.rate)||R().usd, gross=num(d.gross), net=num(d.net), places=num(d.places);
   const q={gross,net,places,fixed:1};
   const priceKg=d.priceBasis==='net'?net:d.priceBasis==='custom'?num(d.clientKg):gross, price=num(d.price), revenue=priceKg*price;
-  const lines=d.lines.map(l=>{ const qty=l.basis==='custom'?num(l.kg):q[l.basis]; const calcAmt=l.basis==='fixed'?num(l.rate):qty*num(l.rate);
+  const lines=d.lines.map(l=>{ const qty=(l.basis==='custom'||l.basis==='pcs')?num(l.kg):q[l.basis]; const calcAmt=l.basis==='fixed'?num(l.rate):qty*num(l.rate);
     const amt=blank(l.fact)?calcAmt:num(l.fact); const usdAmt=l.cur==='USD'?amt:amt/rate;
     return {...l,qty,calcAmt,amt,usd:usdAmt,manual:!blank(l.fact)}; });
   const costs=lines.reduce((s,l)=>s+l.usd,0), profit=revenue-costs;
@@ -615,7 +644,13 @@ function computeDeal(d){
 }
 function cashAt(date, excludeId){ let c=num(W.cash0.amt);
   W.deals.forEach(d=>{ if(d.id!==excludeId && d.date<=date) c+=computeDeal(d).profit; });
-  W.splits.forEach(s=>{ if(s.date<=date) c-=num(s.amount); }); return c; }
+  W.splits.forEach(s=>{ if(s.date<=date) c-=num(s.amount); });
+  W.expenses.forEach(x=>{ if(x.date<=date) c-=expUSD(x); }); return c; }
+const EXP_KIND={saud:'Сауд',airbill:'Аэрбиллы',other:'Другое'};
+function expUSD(x){ const a=x.kind==='airbill'?num(x.qty)*num(x.price):num(x.amount); return x.cur==='UZS'?a/(num(x.rate)||R().usd):a; }
+function expLabel(x){ if(x.kind==='saud') return `Сауд${x.month?' за '+MONTHS[+x.month.slice(5)-1]+' '+x.month.slice(0,4):''}`;
+  if(x.kind==='airbill') return `Аэрбиллы: ${fq(num(x.qty))} × ${fmt(num(x.price))} $${x.invoice?' · инвойс № '+x.invoice:''}`;
+  return x.name||'Расход'; }
 const cashNow = () => cashAt('9999-12-31');
 const vkey = s => String(s||'').trim().toLowerCase();
 function vendors(){
@@ -647,7 +682,7 @@ function renderLines(){
     const el=document.createElement('div'); el.className='dline '+(l.paid?'paid':'unpaid');
     el.innerHTML=`<div class="l1"><input data-f="name" placeholder="За что" value="${esc(l.name)}" aria-label="За что"><input data-f="vendor" placeholder="Кому (компания)" value="${esc(l.vendor)}" aria-label="Кому"><button class="btn x" aria-label="Удалить расход">✕</button></div>
       <div class="l2"><select data-f="basis" aria-label="От чего считать">${Object.entries(BASIS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input data-f="rate" class="num" inputmode="decimal" placeholder="${l.basis==='fixed'?'сумма':'ставка'}" value="${esc(l.rate)}" aria-label="Ставка или сумма"><select data-f="cur" aria-label="Валюта"><option>USD</option><option>UZS</option></select></div>
-      ${l.basis==='custom'?`<label class="field"><span>Вес для этого расхода, кг</span><input data-f="kg" class="num" inputmode="decimal" value="${esc(l.kg||'')}"></label>`:''}
+      ${l.basis==='pcs'?`<label class="field"><span>Количество, шт (например, аэрбиллов)</span><input data-f="kg" class="num" inputmode="numeric" value="${esc(l.kg||'')}"></label>`:''}${l.basis==='custom'?`<label class="field"><span>Вес для этого расхода, кг</span><input data-f="kg" class="num" inputmode="decimal" value="${esc(l.kg||'')}"></label>`:''}
       <div class="l3"><div class="calc" id="lc_${l.id}"></div><input data-f="fact" class="num" inputmode="decimal" placeholder="итог вручную" value="${esc(l.fact)}" aria-label="Итог вручную"></div>
       <label class="switch"><input type="checkbox" class="go" data-f="paid" ${l.paid?'checked':''}> <span>${l.paid?'Оплачено поставщику':'Не оплачено, в долг поставщику'}</span></label>`;
     box.appendChild(el);
@@ -785,6 +820,8 @@ let pendingPayDel=null, pendingSplitDel=null, ppl=3; $('sPpl').value=3;
 function renderWCash(){
   const ev=[]; W.deals.forEach(d=>ev.push({date:d.date,label:'Сделка: '+dealName(d)+(d.invoice?' · №'+d.invoice:''),v:computeDeal(d).profit}));
   W.splits.forEach(s=>ev.push({date:s.date,label:`Раздел прибыли на ${s.people}`,v:-num(s.amount)}));
+  W.expenses.forEach(x=>ev.push({date:x.date,label:expLabel(x),v:-expUSD(x)}));
+  renderExpenses();
   ev.sort((a,b)=>a.date.localeCompare(b.date));
   let run=num(W.cash0.amt); let h=`<div class="k">Начальная касса · ${dmy(W.cash0.date)}</div><div class="v">${usd(run)}</div><div class="u"></div>`;
   ev.forEach(e=>{ run+=e.v; h+=`<div class="k">${dmy(e.date)} · ${esc(e.label)}</div><div class="v ${e.v>=0?'pos':'neg'}">${e.v>=0?'+':'−'}${fmt(Math.abs(e.v))}</div><div class="u">${fmt(run)}</div>`; });
@@ -838,6 +875,42 @@ $('sAdd').onclick=()=>{ const a=num($('sAmt').value); if(!a){toast('Введит
   const date=$('sDate').value||today(); if(a>cashAt(date)+0.005) toast('Внимание: сумма больше, чем в кассе');
   W.splits.push({id:uid(),date,amount:$('sAmt').value,people:ppl,names:$('sNames').value.trim()}); saveW(); $('sAmt').value=''; renderAll(); toast(`Разделено: по ${usd(a/ppl)}`); };
 
+/* work extra expenses */
+let xKind=store.get('xKind','saud'), pendingExpDel=null;
+$('xDate').value=today(); $('xMonth').value=today().slice(0,7);
+function setXKind(k){ xKind=k; store.set('xKind',k);
+  document.querySelectorAll('[data-xk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.xk===k));
+  $('xMonthWrap').hidden=k!=='saud'; $('xNameWrap').hidden=k!=='other'; $('xAirWrap').hidden=k!=='airbill'; $('xPriceBtns').hidden=k!=='airbill'; $('xAmtWrap').hidden=k==='airbill';
+  if(k==='saud'){ $('xAmt').value=W.prefs.saud; $('xCur').value='USD'; $('xAmtLbl').textContent='Сумма за месяц'; }
+  if(k==='other'){ $('xAmt').value=''; $('xAmtLbl').textContent='Сумма'; }
+  if(k==='airbill'){ $('xPrice').value=W.prefs.airbill; }
+  xCalc(); }
+function xCalc(){ document.querySelectorAll('[data-xp]').forEach(b=>b.setAttribute('aria-pressed',num(b.dataset.xp)===num($('xPrice').value)));
+  if(xKind==='airbill'){ const q=num($('xQty').value), pr=num($('xPrice').value); $('xCalc').textContent=`${fq(q)} × ${fmt(pr)} = ${usd(q*pr)}`; }
+  else { const a=num($('xAmt').value); $('xCalc').textContent=$('xCur').value==='USD'?usd(a):`${uzs(a)} ≈ ${usd(a/R().usd)}`; } }
+document.querySelectorAll('[data-xk]').forEach(b=>b.onclick=()=>setXKind(b.dataset.xk));
+document.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{ $('xPrice').value=b.dataset.xp; W.prefs.airbill=b.dataset.xp; saveW(); xCalc(); });
+['xQty','xAmt'].forEach(id=>$(id).oninput=xCalc); $('xCur').onchange=xCalc;
+$('xPrice').oninput=()=>{ if(num($('xPrice').value)){ W.prefs.airbill=$('xPrice').value; saveW(); } xCalc(); };
+$('xAmt').addEventListener('input',()=>{ if(xKind==='saud'&&num($('xAmt').value)){ W.prefs.saud=$('xAmt').value; saveW(); } });
+$('xAdd').onclick=()=>{
+  const x={id:uid(),kind:xKind,date:$('xDate').value||today(),note:$('xNote').value.trim(),cur:'USD'};
+  if(xKind==='airbill'){ x.qty=$('xQty').value; x.price=$('xPrice').value; x.invoice=$('xInv').value.trim(); if(!num(x.qty)){toast('Сколько аэрбиллов?');$('xQty').focus();return} if(!num(x.price)){toast('Цена за один аэрбилл?');$('xPrice').focus();return} }
+  else { x.amount=$('xAmt').value; x.cur=$('xCur').value; x.rate=String(R().usd); if(!num(x.amount)){toast('Введите сумму');$('xAmt').focus();return}
+    if(xKind==='saud') x.month=$('xMonth').value; else { x.name=$('xName').value.trim(); if(!x.name){toast('За что расход?');$('xName').focus();return} } }
+  W.expenses.push(x); saveW(); toast(`Записано: −${usd(expUSD(x))} из кассы работы`);
+  $('xQty').value='';$('xInv').value='';$('xNote').value='';$('xName').value=''; setXKind(xKind); renderAll(); };
+function renderExpenses(){
+  const box=$('expList'), xs=W.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!xs.length){ box.innerHTML='<div class="empty">Дополнительных расходов пока нет.</div>'; return; }
+  box.innerHTML='';
+  xs.slice(0,40).forEach(x=>{ const el=document.createElement('div'); el.className='arch';
+    el.innerHTML=`<div><b>${esc(expLabel(x))}</b> <span class="num neg">−${usd(expUSD(x))}</span><small>${dmy(x.date)} · ${EXP_KIND[x.kind]}${x.cur==='UZS'?' · '+uzs(num(x.amount)):''}${x.note?' · '+esc(x.note):''}</small></div><button class="btn ${pendingExpDel===x.id?'danger sm':'x'}">${pendingExpDel===x.id?'Удалить?':'✕'}</button>`;
+    el.querySelector('button').onclick=()=>{ if(pendingExpDel===x.id){ W.expenses=W.expenses.filter(y=>y.id!==x.id); pendingExpDel=null; saveW(); renderAll(); } else { pendingExpDel=x.id; renderExpenses(); } };
+    box.appendChild(el); });
+}
+setXKind(xKind);
+
 /* work monthly report */
 $('wrMonth').value=store.get('wrMonth',today().slice(0,7));
 $('wrMonth').onchange=()=>{store.set('wrMonth',$('wrMonth').value);renderWReport()};
@@ -849,19 +922,22 @@ function monthData(){
   const cats={}, vend={};
   deals.forEach(({c})=>c.lines.forEach(l=>{ if(!l.usd) return; const k=(l.name||'Прочее').trim(); cats[k]=(cats[k]||0)+l.usd; const v=(l.vendor||l.name||'—').trim(); vend[v]=(vend[v]||0)+l.usd; }));
   const splits=W.splits.filter(s=>s.date>=from&&s.date<=to), pays=W.payments.filter(p=>p.date>=from&&p.date<=to);
+  const xs=W.expenses.filter(x=>x.date>=from&&x.date<=to).sort((a,b)=>a.date.localeCompare(b.date)); const xByKind={}; xs.forEach(x=>{ xByKind[x.kind]=(xByKind[x.kind]||0)+expUSD(x); }); const xSum=xs.reduce((a,x)=>a+expUSD(x),0);
   return {m,y,mo,from,to,deals,revenue:sum(c=>c.revenue),costs:sum(c=>c.costs),profit:sum(c=>c.profit),gross:sum(c=>c.gross),net:sum(c=>c.net),places:sum(c=>c.places),
     cats:Object.entries(cats).sort((a,b)=>b[1]-a[1]),vend:Object.entries(vend).sort((a,b)=>b[1]-a[1]),splits,pays,
+    xs,xByKind,xSum,
     cashStart:cashAt(addDays(from,-1)),cashEnd:cashAt(to),splitSum:splits.reduce((s,x)=>s+num(x.amount),0),
     paySum:pays.reduce((s,p)=>s+(p.cur==='USD'?num(p.amt):num(p.amt)/(num(p.rate)||R().usd)),0)};
 }
 function renderWReport(){
   const r=monthData(), u=R().usd;
   $('wrTitle').textContent=`Отчёт за ${MONTHS[r.mo-1]} ${r.y}`;
-  $('wrProfit').textContent=usd(r.profit); $('wrProfit').className=r.profit>=0?'pos':'neg'; $('wrProfitSub').textContent=uzs(r.profit*u);
+  $('wrProfit').textContent=usd(r.profit-r.xSum); $('wrProfit').className=r.profit-r.xSum>=0?'pos':'neg'; $('wrProfitSub').textContent=r.xSum?`сделки ${usd(r.profit)} − доп. ${usd(r.xSum)}`:uzs(r.profit*u);
   $('wrCost').textContent=usd(r.costs); $('wrCostSub').textContent=`приход ${usd(r.revenue)}`;
   const row=(k,v,u2='',cls='')=>`<div class="k${cls}">${k}</div><div class="v${cls}">${v}</div><div class="u">${u2}</div>`;
   $('wrTable').innerHTML=row('Сделок',String(r.deals.length))+row('Вес брутто / нетто',`${fq(r.gross)} / ${fq(r.net)} кг`)+row('Мест',fq(r.places))
-    +'<div class="sep"></div>'+row('Касса на начало месяца',usd(r.cashStart))+row('+ Прибыль за месяц',usd(r.profit))+row('− Раздел прибыли',usd(r.splitSum),r.splits.length?r.splits.length+' раз':'')
+    +'<div class="sep"></div>'+row('Прибыль по сделкам',usd(r.profit))+Object.entries(r.xByKind).map(([k,v])=>row('− '+EXP_KIND[k],usd(v))).join('')+row('Чистая прибыль за месяц',usd(r.profit-r.xSum),'',' big')
+    +'<div class="sep"></div>'+row('Касса на начало месяца',usd(r.cashStart))+row('+ Прибыль по сделкам',usd(r.profit))+(r.xSum?row('− Доп. расходы',usd(r.xSum),r.xs.length+' шт.'):'')+row('− Раздел прибыли',usd(r.splitSum),r.splits.length?r.splits.length+' раз':'')
     +row('Касса на конец месяца',usd(r.cashEnd),'',' big')+'<div class="sep"></div>'+row('Оплачено поставщикам за месяц',usd(r.paySum),r.pays.length?r.pays.length+' оплат':'');
   const max=Math.max(1,...r.cats.map(x=>x[1]));
   $('wrCats').innerHTML=r.cats.length?r.cats.map(([k,v])=>`<div class="bar"><span class="lbl">${esc(k)}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="val">${usd(v)}</span></div>`).join(''):'<div class="empty">В этом месяце расходов нет.</div>';
@@ -872,7 +948,7 @@ function renderWReport(){
     el.querySelector('button').onclick=()=>openDeal(d); dl.appendChild(el); });
 }
 function monthText(){ const r=monthData(); const Ls=[`Отчёт за ${MONTHS[r.mo-1]} ${r.y}`,`Сделок: ${r.deals.length}, брутто ${fq(r.gross)} кг`,`Приход: ${usd(r.revenue)}`,`Расходы: ${usd(r.costs)}`];
-  r.cats.forEach(([k,v])=>Ls.push(`  ${k}: ${usd(v)}`)); Ls.push(`Прибыль: ${usd(r.profit)}`);
+  r.cats.forEach(([k,v])=>Ls.push(`  ${k}: ${usd(v)}`)); Ls.push(`Прибыль по сделкам: ${usd(r.profit)}`); r.xs.forEach(x=>Ls.push(`  − ${expLabel(x)}: ${usd(expUSD(x))}`)); if(r.xSum) Ls.push(`Чистая прибыль: ${usd(r.profit-r.xSum)}`);
   Ls.push(`Касса: начало ${usd(r.cashStart)}, раздел ${usd(r.splitSum)}, конец ${usd(r.cashEnd)}`); Ls.push(`Оплачено поставщикам: ${usd(r.paySum)}`);
   r.deals.forEach(({d,c})=>Ls.push(`${dmy(d.date)}${d.invoice?' №'+d.invoice:''} ${dealName(d)}: прибыль ${usd(c.profit)} (${c.status})`)); return Ls.join('\n'); }
 $('copyWr').onclick=()=>copy(monthText());
@@ -896,7 +972,8 @@ function monthSpec(){
   const r=monthData();
   return {title:`Отчёт за ${MONTHS[r.mo-1]} ${r.y}`,sub:`${dmy(r.from)} — ${dmy(r.to)} · сделок: ${r.deals.length}`,sections:[
     {h:'Итог',rows:[{l:'Приход за товар',v:usd(r.revenue)},{l:'Расходы на товар',v:usd(r.costs)},{l:'Прибыль',v:usd(r.profit),b:1},{l:'Вес брутто / нетто',v:`${fq(r.gross)} / ${fq(r.net)} кг`}]},
-    {h:'Касса работы',rows:[{l:'На начало месяца',v:usd(r.cashStart)},{l:'+ Прибыль',v:usd(r.profit)},{l:'− Раздел прибыли',v:usd(r.splitSum)},{l:'На конец месяца',v:usd(r.cashEnd),b:1}]},
+    {h:'Дополнительные расходы',rows:r.xs.length?[...r.xs.map(x=>({l:`${dmy(x.date)} ${expLabel(x)}`,v:usd(expUSD(x)),v2:x.note||''})),{l:'Итого доп. расходы',v:usd(r.xSum),b:1},{l:'Чистая прибыль (сделки − доп. расходы)',v:usd(r.profit-r.xSum),b:1}]:[{l:'Не было',v:''}]},
+    {h:'Касса работы',rows:[{l:'На начало месяца',v:usd(r.cashStart)},{l:'+ Прибыль',v:usd(r.profit)},{l:'− Доп. расходы',v:usd(r.xSum)},{l:'− Раздел прибыли',v:usd(r.splitSum)},{l:'На конец месяца',v:usd(r.cashEnd),b:1}]},
     {h:'Куда ушли расходы',rows:r.cats.map(([k,v])=>({l:k,v:usd(v),v2:r.costs?Math.round(v/r.costs*100)+'%':''}))},
     {h:'По поставщикам',rows:r.vend.map(([k,v])=>({l:k,v:usd(v)}))},
     {h:'Сделки',rows:r.deals.map(({d,c})=>({l:`${dmy(d.date)}${d.invoice?' № '+d.invoice:''} ${dealName(d)}${dealWho(d)?' ('+dealWho(d)+')':''}`,v:usd(c.profit),v2:`${fq(c.gross)} кг · ${c.status}`}))},
