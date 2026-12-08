@@ -46,6 +46,7 @@ ${body}
 <script src="config.js"></script>
 <script src="stories.js"></script>
 <script src="app.js"></script>
+<script src="shop.js"></script>
 <script src="telegram.js"></script>
 `;
 fs.writeFileSync(path.join(out, 'index.html'), page);
@@ -65,7 +66,10 @@ window.PREVIEW_PRODUCTS = ${JSON.stringify(demo)};
   });
 })();
 `);
-for (const f of ['styles.css', 'app.js', 'config.js', 'stories.js', 'telegram.js']) fs.writeFileSync(path.join(out, f), pub(f));
+for (const f of ['styles.css', 'app.js', 'shop.js', 'config.js', 'stories.js', 'telegram.js']) fs.writeFileSync(path.join(out, f), pub(f));
+// Демо-фото товаров
+fs.mkdirSync(path.join(out, 'images', 'demo'), { recursive: true });
+for (const f of fs.readdirSync(path.join(root, 'public', 'images', 'demo'))) fs.copyFileSync(path.join(root, 'public', 'images', 'demo', f), path.join(out, 'images', 'demo', f));
 // Страница политики — отдельный документ со ссылкой назад на предпросмотр
 fs.writeFileSync(path.join(out, 'privacy.html'), pub('privacy.html').replace('href="/"', 'href="index.html"'));
 console.log('preview →', out);

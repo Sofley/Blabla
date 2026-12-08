@@ -177,7 +177,12 @@
     const a = document.createElement('a'); a.href = url; a.download = 'products.json'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  $('#resetBtn').addEventListener('click', () => { products = JSON.parse(original); store.clear(); render(); setStatus('Изменения отменены — показан каталог с сайта.'); });
+  $('#resetBtn').addEventListener('click', () => {
+    const b = $('#resetBtn');
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Точно отменить все изменения? Нажмите ещё раз'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Отменить мои изменения'; }, 4000); return; }
+    b.dataset.confirm = ''; b.textContent = 'Отменить мои изменения';
+    products = JSON.parse(original); store.clear(); render(); setStatus('Изменения отменены — показан каталог с сайта.');
+  });
 
   (async () => {
     try {

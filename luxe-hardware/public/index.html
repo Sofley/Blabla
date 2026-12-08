@@ -17,6 +17,7 @@
   <script src="config.js" defer></script>
   <script src="stories.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="shop.js" defer></script>
   <script src="telegram.js" defer></script>
 </head>
 <body>
@@ -59,6 +60,8 @@
       <div class="header__actions">
         <a class="btn btn--line btn--sm js-tg" href="#" data-track="tg_click" data-label="header">Telegram</a>
         <a class="btn btn--gold-shine btn--sm" href="#contacts">Запросить цены</a>
+        <button class="hbtn js-account-btn" type="button" aria-label="Войти или зарегистрироваться" hidden></button>
+        <button class="hbtn js-cart-btn" type="button" aria-label="Корзина пуста"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="hbtn__badge js-cart-count" hidden>0</span></button>
         <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
       </div>
     </div>
@@ -68,6 +71,10 @@
       <a href="#finishes">Покрытия</a>
       <a href="#process">Как работаем</a>
       <a href="#contacts">Контакты</a>
+      <div class="mnav__cta">
+        <a class="btn btn--gold-shine" href="#contacts">Запросить цены</a>
+        <a class="btn btn--line js-tg" href="#" data-track="tg_click" data-label="mobile-menu">Написать в Telegram</a>
+      </div>
     </nav>
   </header>
 
@@ -84,7 +91,7 @@
             <a class="btn btn--dark js-no-products" href="#stories">Наша история</a>
             <a class="btn btn--ghost js-tg" href="#" data-track="tg_click" data-label="hero">Написать в Telegram</a>
           </div>
-          <dl class="facts reveal js-needs-products">
+          <dl class="facts reveal">
             <div class="js-needs-products"><dt id="factModels">—</dt><dd id="factModelsLabel">моделей в каталоге</dd></div>
             <div><dt>4</dt><dd>покрытия в наличии</dd></div>
             <div><dt>1–2 дня</dt><dd>отгрузка со склада</dd></div>
@@ -132,6 +139,10 @@
           <p class="eyebrow">Наша история</p>
           <h2 id="aboutTitle"></h2>
           <div class="about__text" id="aboutText"></div>
+          <figure class="about__photo">
+            <img src="images/demo/workshop.jpg" alt="Мастер переносит выкройку на кожу" loading="lazy" width="1400" height="1050">
+            <figcaption>Демо-фото · Unsplash</figcaption>
+          </figure>
         </div>
         <article class="daily reveal">
           <div class="daily__top">
@@ -162,7 +173,7 @@
           <article class="pillar reveal">
             <span class="pillar__n">01</span>
             <h3>Плотное литьё</h3>
-            <p>Цельная латунь и первичный ZAMAK-3. Без раковин и пустот, с гладкими внутренними фасками — кожа не перетирается.</p>
+            <p>Цельная латунь и цинковый сплав ZAMAK. Гладкие внутренние фаски — кожа не перетирается.</p>
           </article>
           <article class="pillar reveal">
             <span class="pillar__n">02</span>
@@ -172,7 +183,7 @@
           <article class="pillar reveal">
             <span class="pillar__n">03</span>
             <h3>Проверенная механика</h3>
-            <p>Каждая партия замков и карабинов проходит выборочный тест на 5&nbsp;000 циклов открывания.</p>
+            <p>Перед отправкой проверяем ход замков, пружины карабинов и бегунки на молнии.</p>
           </article>
         </div>
       </div>
@@ -187,15 +198,15 @@
         </header>
         <ol class="steps">
           <li class="step reveal"><span class="step__n">1</span><h3>Заявка</h3><p>Пришлите фото или эскиз изделия — подберём фурнитуру в одном тоне.</p></li>
-          <li class="step reveal"><span class="step__n">2</span><h3>Образцы</h3><p>Отправим образцы от 1 шт. или бокс из 20 позиций. Его стоимость вернём при первом заказе.</p></li>
-          <li class="step reveal"><span class="step__n">3</span><h3>Партия</h3><p>Фиксируем цену и сроки. Позиции со склада отгружаем за 1–2 дня.</p></li>
-          <li class="step reveal"><span class="step__n">4</span><h3>Доставка</h3><p>По Ташкенту — курьером в день заказа, по Узбекистану — BTS, Fargo или почтой. Самовывоз из шоурума.</p></li>
+          <li class="step reveal"><span class="step__n">2</span><h3>Образцы</h3><p>Отправим образцы от 1 шт. или бокс образцов. Его стоимость засчитаем в первый заказ.</p></li>
+          <li class="step reveal"><span class="step__n">3</span><h3>Партия</h3><p>Фиксируем цену и сроки. Позиции в наличии отгружаем за 1–2 дня.</p></li>
+          <li class="step reveal"><span class="step__n">4</span><h3>Доставка</h3><p>По Ташкенту — курьером, по Узбекистану — BTS, Fargo или почтой. Самовывоз — по договорённости.</p></li>
         </ol>
 
         <aside class="samples reveal js-needs-products">
           <div>
             <p class="eyebrow eyebrow--light">Бокс образцов</p>
-            <h3>20 ключевых позиций и выкраска всех покрытий</h3>
+            <h3>Ключевые позиции каталога и выкраска всех покрытий</h3>
             <p>Оцените вес, ход замков и оттенок при вашем освещении — до оптового заказа.</p>
           </div>
           <div class="samples__price">
@@ -212,7 +223,7 @@
       <div class="wrap contacts">
         <div class="contacts__info reveal">
           <p class="eyebrow">Контакты</p>
-          <h2>Ответим за&nbsp;15&nbsp;минут в&nbsp;рабочее время</h2>
+          <h2>Напишите — ответим в&nbsp;рабочее время</h2>
           <ul class="clist">
             <li>
               <span class="clist__k">Telegram — быстрее всего</span>
@@ -235,20 +246,20 @@
         </div>
 
         <div class="form-card reveal">
-          <h3>Запрос цен и образцов</h3>
-          <p class="muted small">Заявка сразу приходит менеджеру в Telegram.</p>
+          <h3>Вопрос или оптовый расчёт</h3>
+          <p class="muted small" id="formHint">Заявка придёт менеджеру в Telegram.</p>
 
           <form id="leadForm" novalidate>
             <div class="row2">
               <label class="field">
                 <span>Имя</span>
-                <input name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Азиз">
-                <small class="err">Укажите имя</small>
+                <input name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Ваше имя" aria-describedby="errName">
+                <small class="err" id="errName">Укажите имя</small>
               </label>
               <label class="field">
                 <span>Телефон или @ник в Telegram</span>
-                <input name="contact" autocomplete="tel" required minlength="5" maxlength="80" placeholder="+998 90 123-45-67">
-                <small class="err">Укажите, как с вами связаться</small>
+                <input name="contact" autocomplete="tel" required minlength="5" maxlength="80" placeholder="+998 90 123-45-67" aria-describedby="errContact">
+                <small class="err" id="errContact">Укажите, как с вами связаться</small>
               </label>
             </div>
 
@@ -259,23 +270,18 @@
               <label><input type="radio" name="channel" value="Email"><span>Почта</span></label>
             </fieldset>
 
-            <div class="field js-needs-products">
-              <span class="field__row"><span>Позиции из каталога</span><button type="button" class="link" id="clearItems" hidden>Очистить</button></span>
-              <div class="picked" id="picked"><span class="picked__empty">Добавьте позиции кнопкой «В запрос» в карточке товара — или опишите ниже.</span></div>
-            </div>
-
             <label class="field">
               <span>Комментарий</span>
-              <textarea name="comment" rows="3" maxlength="1500" placeholder="Изделие, количество, город доставки"></textarea>
+              <textarea name="comment" rows="3" maxlength="1500" placeholder="Изделие, количество, город доставки. Товары из корзины добавим к заявке сами."></textarea>
             </label>
 
             <label class="hp" aria-hidden="true">Сайт <input name="website" tabindex="-1" autocomplete="off"></label>
 
             <label class="consent">
-              <input type="checkbox" name="consent" required>
+              <input type="checkbox" name="consent" required aria-describedby="errConsent">
               <span>Согласен на обработку персональных данных согласно <a href="privacy.html" target="_blank">политике конфиденциальности</a></span>
             </label>
-            <small class="err err--consent">Нужно ваше согласие</small>
+            <small class="err err--consent" id="errConsent">Нужно ваше согласие</small>
 
             <button class="btn btn--dark btn--block" type="submit" id="submitBtn">Отправить заявку</button>
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -301,10 +307,10 @@
 
   <!-- ============ КАРТОЧКА ТОВАРА ============ -->
   <dialog class="modal" id="modal" aria-labelledby="mTitle">
+    <button class="modal__close" type="button" id="modalClose" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
     <div class="modal__inner">
-      <button class="modal__close" type="button" id="modalClose" aria-label="Закрыть">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
       <div class="modal__visual">
         <div class="modal__object" id="mObject"></div>
         <div class="swatches swatches--modal" id="mSwatches" role="radiogroup" aria-label="Покрытие"></div>
@@ -316,12 +322,152 @@
         <p class="modal__desc" id="mDesc"></p>
         <dl class="specs" id="mSpecs"></dl>
         <div class="tiers" id="mTiers"></div>
+        <div class="modal__buy" id="mBuyBox">
+          <div class="qty qty--lg" role="group" aria-label="Количество">
+            <button type="button" data-mq="-1" aria-label="Меньше">−</button>
+            <input type="number" id="mQty" inputmode="numeric" min="1" value="1" aria-label="Количество">
+            <button type="button" data-mq="1" aria-label="Больше">+</button>
+          </div>
+          <span class="modal__unit" id="mUnit"></span>
+          <span class="modal__sum" id="mSum" aria-live="polite"></span>
+        </div>
         <div class="modal__actions">
-          <button class="btn btn--dark btn--block" type="button" id="mAdd">В запрос</button>
+          <button class="btn btn--dark btn--block" type="button" id="mBuy">В корзину</button>
+          <p class="modal__ask" id="mAsk" hidden>Цена этой модели — по запросу. Напишите менеджеру, он рассчитает стоимость для вашей партии.</p>
           <a class="btn btn--ghost btn--block js-tg-product" href="#" data-track="tg_click" data-label="product">Спросить в Telegram</a>
         </div>
       </div>
     </div>
+  </dialog>
+
+
+  <!-- ============ КОРЗИНА ============ -->
+  <dialog class="sheet sheet--side" id="cartDlg" aria-labelledby="cartTitle">
+    <div class="sheet__head"><h3 id="cartTitle">Корзина</h3><button class="sheet__x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <div class="sheet__body" id="cartBody"></div>
+    <div class="sheet__foot" id="cartFoot" hidden>
+      <div class="total-row"><span>Итого за товары</span><b id="cartTotal"></b></div>
+      <p class="muted small" id="cartNote"></p>
+      <button class="btn btn--dark btn--block" type="button" id="toCheckout">Оформить заказ</button>
+    </div>
+  </dialog>
+
+  <!-- ============ ВХОД / РЕГИСТРАЦИЯ ============ -->
+  <dialog class="sheet" id="authDlg" aria-labelledby="authTitle">
+    <div class="sheet__head"><h3 id="authTitle">Личный кабинет</h3><button class="sheet__x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <div class="sheet__body">
+      <p class="auth-note" id="authNote" hidden></p>
+      <div class="tabs" role="tablist" aria-label="Вход или регистрация">
+        <button type="button" role="tab" data-tab="login" aria-selected="true">Вход</button>
+        <button type="button" role="tab" data-tab="register" aria-selected="false">Регистрация</button>
+      </div>
+      <form data-tab="login" novalidate>
+        <label class="field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123-45-67" required></label>
+        <label class="field"><span>Пароль</span><span class="pass"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="link" data-toggle-pass>Показать</button></span></label>
+        <button class="btn btn--dark btn--block" type="submit">Войти</button>
+      </form>
+      <form data-tab="register" novalidate hidden>
+        <label class="field"><span>Имя</span><input name="name" autocomplete="name" placeholder="Ваше имя" required></label>
+        <label class="field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123-45-67" required></label>
+        <label class="field"><span>Пароль (минимум 6 символов)</span><span class="pass"><input name="password" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="link" data-toggle-pass>Показать</button></span></label>
+        <label class="consent"><input type="checkbox" name="consent"><span>Согласен на обработку персональных данных согласно <a href="privacy.html" target="_blank">политике конфиденциальности</a></span></label>
+        <button class="btn btn--dark btn--block" type="submit">Создать учётную запись</button>
+      </form>
+      <p class="form-status is-err" id="authErr" role="alert"></p>
+      <div id="authDemo"></div>
+    </div>
+  </dialog>
+
+  <!-- ============ ЛИЧНЫЙ КАБИНЕТ ============ -->
+  <dialog class="sheet sheet--wide" id="accountDlg" aria-labelledby="accName">
+    <div class="sheet__head"><h3>Личный кабинет</h3><button class="sheet__x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <div class="sheet__body account">
+      <div id="accDemo"></div>
+      <div class="account__top">
+        <div class="account__ava" id="accAvatar"></div>
+        <div>
+          <p class="account__name" id="accName"></p>
+          <p class="muted small" id="accPhone"></p>
+          <label class="btn btn--ghost btn--sm"><input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>Изменить фото</label>
+        </div>
+      </div>
+      <div class="account__grid">
+        <form id="profileForm" class="account__profile" novalidate>
+          <h4>Мои данные</h4>
+          <label class="field"><span>Имя</span><input name="name" autocomplete="name"></label>
+          <label class="field"><span>Почта (необязательно)</span><input name="email" type="email" autocomplete="email"></label>
+          <label class="field"><span>Город</span><input name="city" autocomplete="address-level2"></label>
+          <label class="field"><span>Адрес доставки</span><input name="address" autocomplete="street-address"></label>
+          <button class="btn btn--dark btn--sm" type="submit">Сохранить</button>
+          <p class="form-status" id="profileMsg" role="status"></p>
+          <button class="link" type="button" id="logoutBtn">Выйти из учётной записи</button>
+        </form>
+        <section class="account__orders">
+          <h4>Мои заказы</h4>
+          <div id="ordersList"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ ОФОРМЛЕНИЕ ЗАКАЗА ============ -->
+  <dialog class="sheet sheet--wide" id="checkoutDlg" aria-labelledby="coTitle">
+    <div class="sheet__head"><h3 id="coTitle">Оформление заказа</h3><button class="sheet__x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <form class="sheet__body checkout" id="checkoutForm" novalidate>
+      <div id="coDemo"></div>
+      <div class="checkout__grid">
+        <div class="checkout__fields">
+          <h4>Получатель</h4>
+          <div class="row2">
+            <label class="field"><span>Имя</span><input name="name" autocomplete="name" required></label>
+            <label class="field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+          </div>
+          <h4>Доставка</h4>
+          <label class="field"><span>Способ</span>
+            <select name="delivery" id="coDelivery">
+              <option value="tashkent">Курьером по Ташкенту</option>
+              <option value="uzbekistan">По Узбекистану (BTS, Fargo, почта)</option>
+              <option value="pickup">Самовывоз из мастерской</option>
+            </select></label>
+          <div class="row2">
+            <label class="field"><span>Город</span><input name="city" autocomplete="address-level2"></label>
+            <label class="field"><span>Адрес</span><input name="address" autocomplete="street-address" placeholder="Улица, дом, квартира"></label>
+          </div>
+          <h4>Оплата</h4>
+          <div class="pay-opts" id="coPayments"></div>
+          <label class="field"><span>Комментарий к заказу</span><textarea name="comment" rows="2" maxlength="1000"></textarea></label>
+        </div>
+        <aside class="checkout__summary">
+          <h4>Ваш заказ</h4>
+          <ul class="co-items" id="coItems"></ul>
+          <div class="total-row"><span>Итого за товары</span><b id="coTotal"></b></div>
+          <p class="muted small">Стоимость доставки менеджер сообщит после подтверждения заказа.</p>
+          <button class="btn btn--dark btn--block" type="submit" id="coSubmit">Оформить заказ</button>
+          <p class="form-status is-err" id="coErr" role="alert"></p>
+        </aside>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ ОПЛАТА (тестовая) ============ -->
+  <dialog class="sheet sheet--pay" id="payDlg" aria-labelledby="payTitle">
+    <div class="sheet__head"><h3 id="payTitle">Оплата картой</h3><button class="sheet__x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <form class="sheet__body" id="payForm" novalidate>
+      <p class="demo-note">Тестовая оплата: деньги не списываются. Настоящая оплата подключается через Payme или Click.</p>
+      <div class="card-face">
+        <span class="card-face__brand">MARVAN · заказ №<span id="payOrderId"></span></span>
+        <span class="card-face__sum" id="payTotal"></span>
+      </div>
+      <label class="field"><span>Номер карты</span><input name="card" inputmode="numeric" autocomplete="cc-number" placeholder="8600 0000 0000 0000"></label>
+      <label class="field"><span>Срок действия</span><input name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="ММ/ГГ"></label>
+      <button class="btn btn--gold-shine btn--block" type="submit">Оплатить</button>
+      <p class="form-status is-err" id="payErr" role="alert"></p>
+    </form>
+  </dialog>
+
+  <!-- ============ ЗАКАЗ ОФОРМЛЕН ============ -->
+  <dialog class="sheet sheet--done" id="doneDlg" aria-label="Заказ оформлен">
+    <div class="sheet__body done" id="doneBody"></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -47,4 +47,5 @@ main { padding: 24px 0 64px; display: grid; gap: 16px; }
 .table td.pre { white-space: pre-line; max-width: 320px; }
 .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--track); font-size: .75rem; white-space: nowrap; }
 .tag--warn { background: #F3DED8; color: #8A3A2C; }
+#orders select { font: inherit; font-size: .82rem; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .foot { font-size: .75rem; color: var(--muted); text-align: center; }

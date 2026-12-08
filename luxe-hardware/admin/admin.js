@@ -69,6 +69,35 @@
     $('#foot').textContent = 'Обновлено ' + new Date(d.generatedAt).toLocaleTimeString('ru-RU') + ' · обновляется каждую минуту';
   }
 
+  const STATUSES = { new: 'Принят', awaiting_payment: 'Ожидает оплаты', paid: 'Оплачен', shipped: 'Отправлен', done: 'Выполнен', cancelled: 'Отменён' };
+  const PAY = { payme: 'Payme', click: 'Click', cash: 'При получении', test: 'Тест' };
+  async function loadOrders() {
+    const r = await fetch('/admin/api/orders', { cache: 'no-store' });
+    if (!r.ok) return;
+    const list = await r.json();
+    $('#orders').innerHTML = list.length
+      ? '<thead><tr><th>№</th><th>Дата</th><th>Покупатель</th><th>Состав</th><th>Сумма</th><th>Оплата</th><th>Доставка</th><th>Статус</th></tr></thead><tbody>' +
+        list.map((o) => `<tr>
+          <td>${esc(o.id)}</td>
+          <td>${new Date(o.createdAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+          <td>${esc(o.contact.name)}<br><span class="hint">${esc(o.contact.phone)}</span></td>
+          <td class="pre">${esc(o.items.map((x) => `${x.id} × ${x.qty} ${x.unit}`).join('\n'))}</td>
+          <td><b>${fmt(o.total)}</b></td>
+          <td>${esc(PAY[o.payment] || o.payment)}</td>
+          <td class="pre">${esc([o.delivery.city, o.delivery.address].filter(Boolean).join(', ') || 'самовывоз')}</td>
+          <td><select data-order="${esc(o.id)}" aria-label="Статус заказа ${esc(o.id)}">${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+        </tr>`).join('') + '</tbody>'
+      : '<tbody><tr><td class="empty">Заказов пока нет</td></tr></tbody>';
+  }
+  $('#orders').addEventListener('change', async (e) => {
+    const sel = e.target.closest('select[data-order]'); if (!sel) return;
+    sel.disabled = true;
+    const r = await fetch('/admin/api/orders/' + encodeURIComponent(sel.dataset.order), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: sel.value }) });
+    sel.disabled = false;
+    if (!r.ok) { alert('Не удалось сменить статус'); loadOrders(); }
+  });
+  loadOrders();
+
   let days = 30;
   $('#period').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;

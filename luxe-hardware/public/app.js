@@ -29,11 +29,13 @@
   let PRODUCTS = [];
   const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, forms) => forms[(n % 100 > 10 && n % 100 < 20) ? 2 : [2, 0, 1, 1, 1, 2][Math.min(n % 10, 5)]];
-  const tiers = (p) => p.price == null ? [{ q: `от ${p.moq}`, v: null }] : [
-    { q: `от ${p.moq}`, v: p.price },
-    { q: 'от 50', v: Math.round(p.price * 0.9) },
-    { q: 'от 200', v: null },
-  ];
+  // Ступени цен — только из данных товара: tiers = [{ from: 50, price: 9000 }]. Ничего не придумываем.
+  const tiers = (p) => {
+    if (p.price == null) return [{ q: `от ${p.moq}`, v: null }];
+    const extra = (Array.isArray(p.tiers) ? p.tiers : []).filter((t) => t && t.from > p.moq).sort((a, b) => a.from - b.from)
+      .map((t) => ({ q: `от ${t.from}`, v: t.price ?? null }));
+    return [{ q: `от ${p.moq}`, v: p.price }, ...extra, { q: 'крупный опт', v: null }];
+  };
   const rub = (n) => n.toLocaleString('ru-RU') + ' ' + (S.currency || 'сум');
 
   // ============================================================
@@ -143,10 +145,18 @@
       <button type="button" class="swatch" role="radio" aria-checked="${k === current}" data-f="${k}" aria-label="${FINISHES[k].name}">
         <span class="swatch__dot" style="background:linear-gradient(135deg,${FINISHES[k].light},${FINISHES[k].mid} 55%,${FINISHES[k].dark})"></span><span>${FINISHES[k].short}</span>
       </button>`).join('');
-    host.onclick = (e) => {
-      const b = e.target.closest('.swatch'); if (!b) return;
-      $$('.swatch', host).forEach((x) => x.setAttribute('aria-checked', x === b));
+    const pick = (b) => {
+      $$('.swatch', host).forEach((x) => { const on = x === b; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; });
       onPick(b.dataset.f);
+    };
+    $$('.swatch', host).forEach((x) => { x.tabIndex = x.dataset.f === current ? 0 : -1; });
+    host.onclick = (e) => { const b = e.target.closest('.swatch'); if (b) pick(b); };
+    host.onkeydown = (e) => {
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const list = $$('.swatch', host).filter((x) => !x.hidden);
+      const i = list.indexOf(document.activeElement); if (i < 0) return;
+      const next = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length];
+      e.preventDefault(); next.focus(); pick(next);
     };
   }
 
@@ -159,7 +169,8 @@
   const isPreview = Array.isArray(window.PREVIEW_PRODUCTS);
   // Есть ли у сайта свой сервер (VPS) или он лежит на GitHub Pages / любом хостинге без сервера.
   // Определяем сами: если /api/products отвечает — сервер есть; иначе каталог берётся из products.json.
-  const canFetch = /^https?:$/.test(location.protocol) && !isPreview;
+  const noBackendHost = S.backend === false || /\.github\.io$/i.test(location.hostname);
+  const canFetch = /^https?:$/.test(location.protocol) && !isPreview && !noBackendHost;
   const backendReady = canFetch
     ? fetch(api('/api/products'), { cache: 'no-cache' })
       .then(async (r) => ((r.headers.get('content-type') || '').includes('json') && r.ok ? r.json() : null))
@@ -230,7 +241,7 @@
 
   const ICONS = {
     telegram: ['Telegram', '<path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.8 3.5c.6.4 1.4.1 1.6-.6L22.9 5.6c.3-1-.6-1.7-1.4-1.3zM9.6 14.5l8.2-7.2-6.2 8.4-.3 3-1.7-4.2z" fill="currentColor"/>'],
-    instagram: ['Instagram*', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/>'],
+    instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/>'],
     youtube: ['YouTube', '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/>'],
     google: ['Google Карты', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/>'],
   };
@@ -253,8 +264,9 @@
   // ============================================================
   const grid = $('#grid');
   const placeholderSvg = () => `<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="112" r="64" fill="none" stroke="#C4AA82" stroke-width="1.5"/><rect x="96" y="70" width="48" height="84" rx="24" fill="none" stroke="#9E825E" stroke-width="2"/><path d="M120 70v24" stroke="#9E825E" stroke-width="2"/><circle cx="120" cy="124" r="6" fill="#9E825E"/></svg>`;
+  const demoTag = (p) => (/^images\/demo\//.test(p.photo) ? '<span class="card__demo">Демо-фото</span>' : '');
   const visual = (p, finish) => p.photo
-    ? `<img class="card__photo" src="${escHtml(p.photo)}" alt="${escHtml(p.title)}" loading="lazy">`
+    ? `<img class="card__photo" src="${escHtml(p.photo)}" alt="${escHtml(p.title)}" loading="lazy">${demoTag(p)}`
     : p.draw ? drawSvg(p.draw, finish || p.finish) : placeholderSvg();
   const priceHtml = (p) => p.price == null
     ? '<span class="card__price">Цена по запросу</span>'
@@ -281,6 +293,8 @@
   function renderCatalog() {
     const n = PRODUCTS.length;
     document.body.classList.toggle('no-products', n === 0);
+    $('.skip').setAttribute('href', n ? '#catalog' : '#top');
+    $('.skip').textContent = n ? 'Перейти к каталогу' : 'Перейти к содержимому';
     $('#factModels').textContent = n;
     $('#factModelsLabel').textContent = plural(n, ['модель', 'модели', 'моделей']) + ' в каталоге';
     if (!n) { grid.innerHTML = ''; return; }
@@ -296,9 +310,8 @@
       c.hidden = !show; if (show && c.dataset.filter !== 'all') visibleChips++;
     });
     $('#filters').hidden = n < 3 || visibleChips < 2;
-    // Убираем из заявки позиции, которых больше нет в каталоге
-    const ids = new Set(PRODUCTS.map((p) => p.id));
-    if (picks.some((x) => !ids.has(x.id))) { picks = picks.filter((x) => ids.has(x.id)); store.set('lh_picks', picks); renderPicks(); }
+    // Убираем из корзины позиции, которых больше нет в каталоге
+    window.MarvanShop?.prune(new Set(PRODUCTS.map((p) => p.id)));
   }
 
   // Приводим товар из products.json к полному виду — в файле можно указывать только нужные поля
@@ -314,7 +327,13 @@
     };
   }
   async function loadProducts() {
-    if (isPreview) { PRODUCTS = window.PREVIEW_PRODUCTS; renderCatalog(); return; }
+    await loadProductsInner();
+    $('#formHint').textContent = hasServer
+      ? 'Заявка сразу придёт менеджеру в Telegram.'
+      : 'Откроется Telegram с готовым текстом заявки — останется нажать «Отправить».';
+  }
+  async function loadProductsInner() {
+    if (isPreview) { PRODUCTS = window.PREVIEW_PRODUCTS.map(normalizeProduct); renderCatalog(); return; }
     const list = await backendReady;
     if (Array.isArray(list)) { hasServer = true; PRODUCTS = list; }
     else {
@@ -329,7 +348,7 @@
 
   $('#filters').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
-    $$('.chip').forEach((c) => { const on = c === b; c.classList.toggle('is-active', on); c.setAttribute('aria-selected', on); });
+    $$('.chip').forEach((c) => { const on = c === b; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', on); });
     const f = b.dataset.filter;
     $$('.card', grid).forEach((c, i) => {
       const show = f === 'all' || c.dataset.tags.split(' ').includes(f);
@@ -353,7 +372,7 @@
     const specs = { ...(p.use ? { 'Применение': p.use } : {}), ...p.specs, 'Мин. партия': `${p.moq} ${p.unit}`, 'Образец': 'от 1 шт.' };
     $('#mSpecs').innerHTML = Object.entries(specs).map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('');
     $('#mTiers').innerHTML = tiers(p).map((t) => `<div class="tier"><b>${t.v ? rub(t.v) : 'по запросу'}</b><span>${escHtml(t.q)} ${escHtml(p.unit)}</span></div>`).join('');
-    $('#mObject').innerHTML = p.photo ? `<img class="modal__photo" src="${escHtml(p.photo)}" alt="${escHtml(p.title)}">` : visual(p, curFinish);
+    $('#mObject').innerHTML = p.photo ? `<img class="modal__photo" src="${escHtml(p.photo)}" alt="${escHtml(p.title)}">${demoTag(p)}` : visual(p, curFinish);
     $('#mFinish').textContent = FINISHES[curFinish].name;
     const sw = $('#mSwatches');
     swatches(sw, curFinish, (k) => {
@@ -363,45 +382,43 @@
     // Показываем только покрытия, доступные для этой модели
     $$('.swatch', sw).forEach((b) => { b.hidden = !p.finishes.includes(b.dataset.f); });
     updateProductTg();
+    // Количество: не меньше минимальной партии
+    const qty = $('#mQty'); qty.min = p.moq || 1; qty.value = p.moq || 1;
+    $('#mUnit').textContent = `${p.unit} · мин. ${p.moq}`;
+    $('#mBuy').hidden = p.price == null;
+    $('#mAsk').hidden = p.price != null;
+    updateModalSum();
     modal.showModal();
+    document.documentElement.classList.add('is-locked');
     track('product_open', p.id);
   }
+  function updateModalSum() {
+    const q = Math.max(cur.moq || 1, Math.round(+$('#mQty').value || 0));
+    const price = window.MarvanShop ? window.MarvanShop.unitPrice(cur, q) : cur.price;
+    $('#mSum').textContent = price == null ? '' : `${q} × ${rub(price)} = ${rub(price * q)}`;
+  }
+  $('#mQty').addEventListener('input', updateModalSum);
+  $$('[data-mq]').forEach((b) => b.addEventListener('click', () => {
+    const inp = $('#mQty'); inp.value = Math.max(cur.moq || 1, (Math.round(+inp.value) || 0) + (+b.dataset.mq)); updateModalSum();
+  }));
   function updateProductTg() {
     const a = $('.js-tg-product');
-    a.href = tgUrl(`Здравствуйте! Интересует ${cur.id} «${cur.title}», покрытие «${FINISHES[curFinish].name}». Подскажите наличие и цену.`);
+    a.href = tgUrl(`Здравствуйте! Интересует ${cur.id} ${cur.title}, покрытие: ${FINISHES[curFinish].name}. Подскажите наличие и цену.`);
     a.target = '_blank'; a.rel = 'noopener';
   }
   grid.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) openProduct(c.dataset.id); });
   $('#modalClose').addEventListener('click', () => modal.close());
+  modal.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('is-locked'); });
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
-  $('#mAdd').addEventListener('click', () => {
-    addPick({ id: cur.id, title: cur.title, finish: curFinish });
-    track('request_add', cur.id);
+  $('#mBuy').addEventListener('click', () => {
+    const q = Math.max(cur.moq || 1, Math.round(+$('#mQty').value || 0));
+    window.MarvanShop?.add(cur.id, curFinish, q);
+    track('cart_add', cur.id);
     modal.close();
-    toast(`${cur.id} добавлен в запрос`);
+    toast(`${cur.id} — ${q} ${cur.unit} в корзине`, { label: 'Открыть корзину', run: () => window.MarvanShop?.open() });
   });
 
-  // ============================================================
-  //  СПИСОК ПОЗИЦИЙ В ЗАЯВКЕ
-  // ============================================================
-  let picks = store.get('lh_picks', []);
-  function addPick(item) {
-    if (!picks.some((x) => x.id === item.id && x.finish === item.finish)) picks.push(item);
-    store.set('lh_picks', picks); renderPicks();
-  }
-  function renderPicks() {
-    const box = $('#picked');
-    $('#clearItems').hidden = !picks.length;
-    if (!picks.length) { box.innerHTML = '<span class="picked__empty">Добавьте позиции кнопкой «В запрос» в карточке товара — или опишите ниже.</span>'; return; }
-    box.innerHTML = picks.map((x, i) => `<span class="pick"><i style="background:${FINISHES[x.finish]?.mid || '#ccc'}"></i>${x.id} · ${FINISHES[x.finish]?.short || ''}<button type="button" data-i="${i}" aria-label="Убрать ${x.id}">×</button></span>`).join('');
-  }
-  $('#picked').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-i]'); if (!b) return;
-    picks.splice(+b.dataset.i, 1); store.set('lh_picks', picks); renderPicks();
-  });
-  $('#clearItems').addEventListener('click', () => { picks = []; store.set('lh_picks', picks); renderPicks(); });
-  renderPicks();
-  const picksText = () => picks.map((x) => `${x.id} «${x.title}» — ${FINISHES[x.finish]?.name || x.finish}`).join('\n');
+  const picksText = () => (window.MarvanShop ? window.MarvanShop.summary() : '');
 
   $('#samplesBtn').addEventListener('click', () => {
     const c = $('#leadForm [name=comment]');
@@ -416,17 +433,31 @@
   const form = $('#leadForm');
   const opened = Date.now();
   const status = $('#formStatus');
+  // Контакт: телефон (9+ цифр), @ник в Telegram или почта
+  const contactOk = (v) => /^\+?[\d\s()-]{9,}$/.test(v) && v.replace(/\D/g, '').length >= 9 || /^@?[a-zA-Z][\w]{4,31}$/.test(v) || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
+  const RULES = {
+    name: (v) => (v.length < 2 ? 'Имя — минимум 2 буквы' : ''),
+    contact: (v) => (!v ? 'Укажите телефон или @ник в Telegram' : contactOk(v) ? '' : 'Телефон +998 90 123-45-67 или ник @username'),
+  };
+  function setFieldError(inp, msg) {
+    const field = inp.closest('.field'); const err = field.querySelector('.err');
+    field.classList.toggle('is-invalid', !!msg);
+    inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (msg) err.textContent = msg;
+  }
   function validate() {
-    let ok = true;
-    for (const name of ['name', 'contact']) {
-      const inp = form.elements[name]; const bad = inp.value.trim().length < (name === 'name' ? 2 : 5);
-      inp.closest('.field').classList.toggle('is-invalid', bad); if (bad && ok) inp.focus(); ok = ok && !bad;
+    let first = null;
+    for (const name of Object.keys(RULES)) {
+      const inp = form.elements[name]; const msg = RULES[name](inp.value.trim());
+      setFieldError(inp, msg); if (msg && !first) first = inp;
     }
     const consentOk = form.elements.consent.checked;
     $('.err--consent').classList.toggle('is-shown', !consentOk);
-    return ok && consentOk;
+    form.elements.consent.setAttribute('aria-invalid', consentOk ? 'false' : 'true');
+    if (first) first.focus(); else if (!consentOk) form.elements.consent.focus();
+    return !first && consentOk;
   }
-  form.addEventListener('input', (e) => e.target.closest('.field')?.classList.remove('is-invalid'));
+  form.addEventListener('input', (e) => { if (e.target.closest('.field')) setFieldError(e.target, ''); });
   form.elements.consent.addEventListener('change', () => $('.err--consent').classList.remove('is-shown'));
 
   const leadText = (data) => `Здравствуйте! Заявка с сайта\nИмя: ${data.name}\nКонтакт: ${data.contact}\nОтветить через: ${data.channel}\n${data.items ? 'Позиции:\n' + data.items + '\n' : ''}${data.comment ? 'Комментарий: ' + data.comment : ''}`;
@@ -447,7 +478,14 @@
     };
     // Без сервера (GitHub Pages): открываем Telegram или почту клиента с готовым текстом заявки.
     // Сайт ничего не хранит — данные уходят напрямую менеджеру.
+    if (!hasServer && !isPreview && data.channel === 'Звонок') {
+      status.className = 'form-status is-ok';
+      status.innerHTML = `Позвоните нам: <a href="tel:${S.phoneHref}">${escHtml(S.phone)}</a> — или напишите в <a href="${tgUrl(leadText(data))}" target="_blank" rel="noopener">Telegram</a>, текст заявки уже готов.`;
+      track('lead_submit', 'call');
+      return;
+    }
     if (!hasServer && !isPreview) {
+      $('#submitBtn').textContent = 'Открыть Telegram ещё раз';
       const text = leadText(data);
       const link = data.channel === 'Email' ? mailUrl(text) : tgUrl(text);
       if (data.channel === 'Email') location.href = link; else window.open(link, '_blank', 'noopener');
@@ -466,9 +504,9 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) { if (j.error && r.status !== 500) { status.className = 'form-status is-err'; status.textContent = j.error; return; } throw new Error('fail'); }
       status.className = 'form-status is-ok';
-      status.textContent = `Спасибо, ${data.name}! Заявка №${j.id} у менеджера — ответим в течение 15 минут в рабочее время.`;
+      status.textContent = `Спасибо, ${data.name}! Заявка №${j.id} у менеджера — ответим в рабочее время.`;
       track('lead_submit', data.channel);
-      form.reset(); picks = []; store.set('lh_picks', picks); renderPicks();
+      form.reset();
     } catch {
       if (isPreview) {
         status.className = 'form-status is-ok';
@@ -483,7 +521,16 @@
   //  ПЛАВНЫЕ ПЕРЕХОДЫ: появление блоков и смена цвета страницы
   // ============================================================
   const toastEl = $('#toast'); let tt;
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('is-shown'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('is-shown'), 2600); }
+  function toast(msg, action) {
+    toastEl.innerHTML = '';
+    toastEl.append(document.createTextNode(msg));
+    if (action) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'toast__btn'; b.textContent = action.label;
+      b.addEventListener('click', () => { toastEl.classList.remove('is-shown'); action.run(); });
+      toastEl.append(b);
+    }
+    toastEl.classList.add('is-shown'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('is-shown'), action ? 5000 : 2600);
+  }
 
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
@@ -510,8 +557,13 @@
   addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
 
   const burger = $('#burger'), mnav = $('#mnav');
-  burger.addEventListener('click', () => { const open = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', open); mnav.hidden = !open; });
-  mnav.addEventListener('click', (e) => { if (e.target.tagName === 'A') { burger.setAttribute('aria-expanded', 'false'); mnav.hidden = true; } });
+  const setMenu = (open, focusBurger) => { burger.setAttribute('aria-expanded', open); mnav.hidden = !open; if (!open && focusBurger) burger.focus(); };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  mnav.addEventListener('click', (e) => { if (e.target.closest('a, button')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mnav.hidden) setMenu(false, true); });
+  document.addEventListener('click', (e) => { if (!mnav.hidden && !e.target.closest('#mnav, #burger')) setMenu(false); });
+  let menuScrollY = 0;
+  addEventListener('scroll', () => { if (!mnav.hidden && Math.abs(scrollY - menuScrollY) > 60) setMenu(false); else if (mnav.hidden) menuScrollY = scrollY; }, { passive: true });
 
   // Покрытия в тёмной секции
   $('#finishGrid').innerHTML = FINISH_KEYS.map((k) => {
@@ -560,7 +612,7 @@
       body.classList.add('is-swapping'); setTimeout(apply, 280);
     };
     // Будущие дни закрыты — завтрашняя история откроется завтра
-    $('#dailyWeek').innerHTML = DAYS.map((n, d) => `<button type="button" class="daily__day${d === todayIdx ? ' is-today' : ''}" data-d="${d}" ${d > todayIdx ? 'disabled' : ''} aria-label="${n}${d === todayIdx ? ', сегодня' : ''}">${n}</button>`).join('');
+    $('#dailyWeek').innerHTML = DAYS.map((n, d) => `<button type="button" class="daily__day${d === todayIdx ? ' is-today' : ''}" data-d="${d}" ${d > todayIdx ? 'disabled' : ''} title="${d > todayIdx ? 'Откроется в этот день' : ''}" aria-label="${n}${d === todayIdx ? ', сегодня' : d > todayIdx ? ', откроется позже' : ''}">${n}</button>`).join('');
     $('#dailyWeek').addEventListener('click', (e) => {
       const b = e.target.closest('.daily__day'); if (!b || b.disabled) return;
       showDay(+b.dataset.d, true); track('story_open', DAYS[+b.dataset.d]);
@@ -571,6 +623,14 @@
   }
 
   // Для переключателя состояний в предпросмотре
-  window.__lhSetProducts = (list) => { PRODUCTS = list; renderCatalog(); };
-  loadProducts();
+  window.__lhSetProducts = (list) => { PRODUCTS = list.map(normalizeProduct); renderCatalog(); };
+  // Каталог для модуля магазина (shop.js)
+  const catalogReady = loadProducts();
+  window.MarvanCatalog = {
+    ready: catalogReady,
+    hasServer: () => hasServer,
+    find: (id) => PRODUCTS.find((p) => p.id === id),
+    visual: (p, finish) => visual(p, finish),
+    FINISHES, tgUrl, toast, track,
+  };
 })();

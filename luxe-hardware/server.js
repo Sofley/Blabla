@@ -30,6 +30,12 @@ const CFG = {
   ipSalt: process.env.IP_SALT || crypto.randomBytes(16).toString('hex'),
   dataDir: process.env.DATA_DIR || path.join(__dirname, 'data'),
   trustProxy: process.env.TRUST_PROXY === '1',
+  // Оплата: тестовая (без денег) и настоящие Payme/Click — когда будут договоры и ID мерчанта
+  testPayments: process.env.TEST_PAYMENTS === '1',
+  paymeMerchantId: process.env.PAYME_MERCHANT_ID || '',
+  clickServiceId: process.env.CLICK_SERVICE_ID || '',
+  clickMerchantId: process.env.CLICK_MERCHANT_ID || '',
+  siteUrl: process.env.SITE_URL || '',
 };
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -66,6 +72,139 @@ function saveProducts() {
 function removeUnusedPhoto(photo) {
   if (!photo || products.some((p) => p.photo === photo)) return;
   fs.unlink(path.join(UPLOADS_DIR, path.basename(photo)), () => {});
+}
+
+
+// ---------- Магазин: учётные записи, сессии, заказы ----------
+const USERS_FILE = path.join(CFG.dataDir, 'users.json');
+const SESSIONS_FILE = path.join(CFG.dataDir, 'sessions.json');
+const ORDERS_FILE = path.join(CFG.dataDir, 'orders.json');
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const writeJson = (f, v) => { const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(v, null, 1)); fs.renameSync(tmp, f); };
+let users = readJson(USERS_FILE, []);
+let sessions = readJson(SESSIONS_FILE, {});   // sha256(токен) → { userId, exp }
+let orders = readJson(ORDERS_FILE, []);
+const SESSION_DAYS = 30;
+const scryptAsync = (pwd, salt) => new Promise((res, rej) => crypto.scrypt(pwd, salt, 64, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? rej(e) : res(k))));
+async function hashPassword(pwd) { const salt = crypto.randomBytes(16); return salt.toString('hex') + ':' + (await scryptAsync(pwd, salt)).toString('hex'); }
+async function checkPassword(pwd, stored) {
+  const [salt, hash] = String(stored || '').split(':'); if (!salt || !hash) return false;
+  const k = await scryptAsync(pwd, Buffer.from(salt, 'hex'));
+  return crypto.timingSafeEqual(k, Buffer.from(hash, 'hex'));
+}
+const tokenKey = (t) => crypto.createHash('sha256').update(t).digest('hex');
+function parseCookies(req) {
+  return Object.fromEntries(String(req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+}
+const isHttps = (req) => req.socket.encrypted || (CFG.trustProxy && req.headers['x-forwarded-proto'] === 'https');
+function setSessionCookie(req, res, token, maxAge) {
+  res.setHeader('Set-Cookie', `mv_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isHttps(req) ? '; Secure' : ''}`);
+}
+function currentUser(req) {
+  const t = parseCookies(req).mv_session; if (!t) return null;
+  const s = sessions[tokenKey(t)]; if (!s || s.exp < Date.now()) return null;
+  return users.find((u) => u.id === s.userId) || null;
+}
+function startSession(req, res, user) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions[tokenKey(token)] = { userId: user.id, exp: Date.now() + SESSION_DAYS * 86_400_000 };
+  for (const [k, v] of Object.entries(sessions)) if (v.exp < Date.now()) delete sessions[k];
+  writeJson(SESSIONS_FILE, sessions);
+  setSessionCookie(req, res, token, SESSION_DAYS * 86400);
+}
+// Запросы, меняющие данные, принимаем только со своего сайта (защита от подделки запросов)
+function sameOrigin(req) {
+  const o = req.headers.origin; if (!o) return true;
+  try { return new URL(o).host === req.headers.host; } catch { return false; }
+}
+const allowedPayments = () => [
+  ...(CFG.paymeMerchantId ? ['payme'] : []),
+  ...(CFG.clickServiceId && CFG.clickMerchantId ? ['click'] : []),
+  ...(CFG.testPayments ? ['test'] : []),
+  'cash',
+];
+
+async function handleShop(req, res, p) {
+  if (req.method !== 'GET' && !sameOrigin(req)) return sendJson(res, 403, { ok: false, error: 'Запрос с чужого сайта' });
+  const ip = ipHash(clientIp(req));
+  if (p === '/api/shop/config') return sendJson(res, 200, { ok: true, payments: allowedPayments() });
+
+  if (p === '/api/auth/register' && req.method === 'POST') {
+    if (rateLimited('reg:' + ip, 5, 3_600_000)) return sendJson(res, 429, { ok: false, error: 'Слишком много попыток. Попробуйте позже.' });
+    const b = await readBody(req, 4096);
+    const err = core.validateAccount(b, { needName: true });
+    if (err) return sendJson(res, 422, { ok: false, error: err });
+    if (b.consent !== true) return sendJson(res, 422, { ok: false, error: 'Нужно согласие на обработку персональных данных' });
+    const phone = core.normPhone(b.phone);
+    if (users.some((u) => u.phone === phone)) return sendJson(res, 409, { ok: false, error: 'Этот номер уже зарегистрирован — войдите' });
+    const user = { id: crypto.randomUUID(), name: core.str(b.name, 80), phone, pass: await hashPassword(String(b.password)), createdAt: Date.now() };
+    users.push(user); writeJson(USERS_FILE, users);
+    startSession(req, res, user);
+    return sendJson(res, 200, { ok: true, user: core.publicUser(user) });
+  }
+  if (p === '/api/auth/login' && req.method === 'POST') {
+    const b = await readBody(req, 4096);
+    const phone = core.normPhone(b.phone);
+    if (rateLimited('login:' + ip, 20, 900_000) || rateLimited('login:' + phone, 8, 900_000)) return sendJson(res, 429, { ok: false, error: 'Слишком много попыток входа. Подождите 15 минут.' });
+    const user = users.find((u) => u.phone === phone);
+    const ok = await checkPassword(String(b.password || ''), user ? user.pass : 'aa:' + '0'.repeat(128));
+    if (!user || !ok) return sendJson(res, 401, { ok: false, error: 'Неверный телефон или пароль' });
+    startSession(req, res, user);
+    return sendJson(res, 200, { ok: true, user: core.publicUser(user) });
+  }
+  if (p === '/api/auth/logout' && req.method === 'POST') {
+    const t = parseCookies(req).mv_session;
+    if (t) { delete sessions[tokenKey(t)]; writeJson(SESSIONS_FILE, sessions); }
+    setSessionCookie(req, res, '', 0);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  const user = currentUser(req);
+  if (p === '/api/me' && req.method === 'GET' && !user) return sendJson(res, 200, { ok: true, user: null });
+  if (!user) return sendJson(res, 401, { ok: false, error: 'Войдите в учётную запись' });
+  if (p === '/api/me' && req.method === 'GET') return sendJson(res, 200, { ok: true, user: core.publicUser(user) });
+  if (p === '/api/me' && req.method === 'PUT') {
+    const d = core.cleanProfile(await readBody(req, 4096));
+    if (d.name.length < 2) return sendJson(res, 422, { ok: false, error: 'Имя — минимум 2 буквы' });
+    Object.assign(user, d); writeJson(USERS_FILE, users);
+    return sendJson(res, 200, { ok: true, user: core.publicUser(user) });
+  }
+  if (p === '/api/me/avatar' && req.method === 'POST') {
+    const img = core.parseImage((await readBody(req, 3_000_000)).data);
+    if (img.error) return sendJson(res, img.status, { ok: false, error: img.error });
+    const name = crypto.randomBytes(12).toString('hex') + '.' + img.ext;
+    fs.writeFileSync(path.join(UPLOADS_DIR, name), img.buf);
+    const old = user.avatar; user.avatar = '/uploads/' + name; writeJson(USERS_FILE, users);
+    if (old && old.startsWith('/uploads/')) fs.unlink(path.join(UPLOADS_DIR, path.basename(old)), () => {});
+    return sendJson(res, 200, { ok: true, user: core.publicUser(user) });
+  }
+  if (p === '/api/orders' && req.method === 'GET') {
+    const list = orders.filter((o) => o.userId === user.id).sort((a, b) => b.createdAt - a.createdAt);
+    return sendJson(res, 200, { ok: true, orders: list.map(({ userId, ...o }) => o) });
+  }
+  if (p === '/api/orders' && req.method === 'POST') {
+    if (rateLimited('order:' + user.id, 10, 3_600_000)) return sendJson(res, 429, { ok: false, error: 'Слишком много заказов подряд. Напишите менеджеру.' });
+    const r = core.buildOrder(await readBody(req, 32_768), products, allowedPayments());
+    if (r.error) return sendJson(res, 422, { ok: false, error: r.error });
+    const order = { ...r.order, id: String((orders.at(-1)?.seq || 1000) + 1), seq: (orders.at(-1)?.seq || 1000) + 1, userId: user.id };
+    const base = CFG.siteUrl || `${isHttps(req) ? 'https' : 'http'}://${req.headers.host}`;
+    order.payUrl = core.paymentUrl(order, CFG, base + '/#account');
+    orders.push(order); writeJson(ORDERS_FILE, orders);
+    core.tg(CFG.tgToken, 'sendMessage', { chat_id: CFG.tgChatId, text: core.orderMessage(order), parse_mode: 'HTML', reply_markup: core.replyButtons(order.contact.phone) })
+      .then((x) => { if (!x.ok) console.warn('Telegram не доставил заказ:', x.description); });
+    const { userId, ...pub } = order;
+    return sendJson(res, 200, { ok: true, order: pub, payUrl: order.payUrl });
+  }
+  const pay = p.match(/^\/api\/orders\/(\d+)\/pay-test$/);
+  if (pay && req.method === 'POST') {
+    if (!CFG.testPayments) return sendJson(res, 403, { ok: false, error: 'Тестовая оплата выключена' });
+    const o = orders.find((x) => x.id === pay[1] && x.userId === user.id);
+    if (!o) return sendJson(res, 404, { ok: false, error: 'Заказ не найден' });
+    if (o.status === 'awaiting_payment') { o.status = 'paid'; o.paidAt = Date.now(); writeJson(ORDERS_FILE, orders); }
+    const { userId, ...pub } = o;
+    return sendJson(res, 200, { ok: true, order: pub });
+  }
+  return sendJson(res, 404, { ok: false });
 }
 
 // ---------- Утилиты HTTP ----------
@@ -249,6 +388,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/lead') return await handleLead(req, res);
     if (req.method === 'POST' && CFG.tgWebhookSecret && p === '/api/telegram/' + CFG.tgWebhookSecret) return await handleTelegramWebhook(req, res);
     if (req.method === 'GET' && p === '/healthz') return sendJson(res, 200, { ok: true });
+    if (p === '/api/shop/config' || p.startsWith('/api/auth/') || p === '/api/me' || p === '/api/me/avatar' || p.startsWith('/api/orders')) return await handleShop(req, res, p);
     if (req.method === 'GET' && p === '/api/products') return sendJson(res, 200, core.publicProducts(products));
     if (req.method === 'GET' && p.startsWith('/uploads/')) return serveFile(res, UPLOADS_DIR, p.slice('/uploads'.length));
 
@@ -259,6 +399,18 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, core.computeStats(events, leads, d));
       }
       if (p.startsWith('/admin/api/products') || p === '/admin/api/upload') return await handleProductsAdmin(req, res, p);
+      if (p === '/admin/api/orders' && req.method === 'GET') {
+        const byId = Object.fromEntries(users.map((u) => [u.id, u]));
+        return sendJson(res, 200, orders.slice().reverse().slice(0, 200).map((o) => ({ ...o, account: byId[o.userId] ? `${byId[o.userId].name} ${byId[o.userId].phone}` : '' })));
+      }
+      const st = p.match(/^\/admin\/api\/orders\/(\d+)$/);
+      if (st && req.method === 'POST') {
+        const b = await readBody(req, 1024);
+        const o = orders.find((x) => x.id === st[1]);
+        if (!o || !core.ORDER_STATUSES.includes(b.status)) return sendJson(res, 422, { ok: false });
+        o.status = b.status; o.updatedAt = Date.now(); writeJson(ORDERS_FILE, orders);
+        return sendJson(res, 200, { ok: true });
+      }
       if (p === '/admin/api/leads.csv') {
         res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="leads.csv"', 'Cache-Control': 'no-store' });
         return res.end(core.leadsCsv(leads));
@@ -282,4 +434,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { classifySource: core.classifySource, computeStats: core.computeStats, replyButtons: core.replyButtons, cleanProduct: core.cleanProduct };
+module.exports = { server, classifySource: core.classifySource, computeStats: core.computeStats, replyButtons: core.replyButtons, cleanProduct: core.cleanProduct };

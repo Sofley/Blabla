@@ -101,7 +101,7 @@ function cleanProduct(b) {
     const k = str(line.slice(0, i), 40), v = str(line.slice(i + 1), 120);
     if (k && v && Object.keys(specs).length < 12) specs[k] = v;
   }
-  const photo = /^\/uploads\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(b.photo) ? b.photo : '';
+  const photo = /^\/uploads\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(b.photo) || /^images\/[a-z0-9._\/-]+\.(jpg|jpeg|png|webp)$/i.test(b.photo || '') ? b.photo : '';
   return {
     errors,
     product: {
@@ -149,6 +149,97 @@ function parseImage(dataUrl) {
   const sig = IMAGE_SIGNATURES.find((x) => x.test(buf));
   if (!sig) return { status: 422, error: 'Нужен файл JPG, PNG или WebP' };
   return { buf, ext: sig.ext, type: sig.type };
+}
+
+
+// ---------- Магазин: учётные записи и заказы ----------
+// Телефон Узбекистана: 9 цифр без кода → +998…
+function normPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 9) d = '998' + d;
+  return d ? '+' + d : '';
+}
+function validateAccount({ name, phone, password }, { needName }) {
+  if (needName && str(name, 80).length < 2) return 'Имя — минимум 2 буквы';
+  if (!/^\+\d{11,15}$/.test(normPhone(phone))) return 'Телефон в формате +998 90 123-45-67';
+  if (String(password || '').length < 6) return 'Пароль — минимум 6 символов';
+  if (String(password).length > 200) return 'Слишком длинный пароль';
+  return '';
+}
+const cleanProfile = (d) => ({
+  name: str(d.name, 80), email: str(d.email, 120), city: str(d.city, 80), address: str(d.address, 300),
+});
+const publicUser = (u) => u && ({ id: u.id, name: u.name, phone: u.phone, email: u.email || '', city: u.city || '', address: u.address || '', avatar: u.avatar || '', createdAt: u.createdAt });
+
+// Цена за единицу с учётом ступеней опта: tiers = [{ from: 50, price: 9000 }]
+function unitPrice(p, qty) {
+  if (p.price == null) return null;
+  let price = p.price;
+  for (const t of (Array.isArray(p.tiers) ? p.tiers : []).slice().sort((a, b) => a.from - b.from)) {
+    if (qty >= t.from && t.price != null) price = t.price;
+  }
+  return price;
+}
+const PAY_METHODS = ['payme', 'click', 'cash', 'test'];
+const DELIVERY_METHODS = ['tashkent', 'uzbekistan', 'pickup'];
+// Собирает заказ из корзины. Цены берутся только из каталога на сервере — клиенту не доверяем.
+function buildOrder(body, products, allowedPayments) {
+  const items = [];
+  const list = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
+  for (const it of list) {
+    const p = products.find((x) => x.id === String(it.id) && !x.hidden);
+    if (!p) return { error: `Товара ${str(it.id, 24)} больше нет в каталоге` };
+    const qty = Math.round(Number(it.qty));
+    if (!(qty >= (p.moq || 1)) || qty > 1_000_000) return { error: `${p.id}: минимальная партия ${p.moq} ${p.unit}` };
+    const price = unitPrice(p, qty);
+    if (price == null) return { error: `${p.id}: цена по запросу — уточните у менеджера` };
+    const finish = (p.finishes || []).includes(it.finish) ? it.finish : p.finish;
+    items.push({ id: p.id, title: p.title, finish, qty, unit: p.unit, price, sum: price * qty });
+  }
+  if (!items.length) return { error: 'Корзина пуста' };
+  const payment = allowedPayments.includes(body.payment) ? body.payment : null;
+  if (!payment) return { error: 'Выберите способ оплаты' };
+  const d = body.delivery || {}, c = body.contact || {};
+  const delivery = { method: DELIVERY_METHODS.includes(d.method) ? d.method : 'tashkent', city: str(d.city, 80), address: str(d.address, 300) };
+  if (delivery.method !== 'pickup' && delivery.address.length < 5) return { error: 'Укажите адрес доставки' };
+  const contact = { name: str(c.name, 80), phone: normPhone(c.phone) };
+  if (contact.name.length < 2) return { error: 'Укажите имя получателя' };
+  if (!/^\+\d{11,15}$/.test(contact.phone)) return { error: 'Телефон в формате +998 90 123-45-67' };
+  return {
+    order: {
+      items, total: items.reduce((s, x) => s + x.sum, 0), payment, delivery, contact,
+      comment: str(body.comment, 1000), createdAt: Date.now(),
+      status: payment === 'cash' ? 'new' : 'awaiting_payment',
+    },
+  };
+}
+// Ссылки на оплату. Деньги в тийинах (1 сум = 100 тийинов).
+// Подтверждение оплаты приходит от Payme/Click на ваш сервер — это настраивается при подключении мерчанта.
+function paymentUrl(order, cfg, returnUrl) {
+  if (order.payment === 'payme' && cfg.paymeMerchantId) {
+    const params = `m=${cfg.paymeMerchantId};ac.order_id=${order.id};a=${order.total * 100};c=${returnUrl}`;
+    return 'https://checkout.paycom.uz/' + Buffer.from(params).toString('base64');
+  }
+  if (order.payment === 'click' && cfg.clickServiceId && cfg.clickMerchantId) {
+    const q = new URLSearchParams({ service_id: cfg.clickServiceId, merchant_id: cfg.clickMerchantId, amount: String(order.total), transaction_param: String(order.id), return_url: returnUrl });
+    return 'https://my.click.uz/services/pay?' + q.toString();
+  }
+  return '';
+}
+const ORDER_STATUSES = ['new', 'awaiting_payment', 'paid', 'shipped', 'done', 'cancelled'];
+const DELIVERY_LABELS = { tashkent: 'Курьер по Ташкенту', uzbekistan: 'По Узбекистану', pickup: 'Самовывоз' };
+const PAY_LABELS = { payme: 'Payme', click: 'Click', cash: 'При получении', test: 'Тестовая оплата' };
+function orderMessage(o) {
+  return [
+    `<b>Новый заказ №${o.id}</b> · ${esc(PAY_LABELS[o.payment] || o.payment)}`,
+    '',
+    ...o.items.map((x) => `• ${esc(x.id)} ${esc(x.title)} (${esc(x.finish)}) — ${x.qty} ${esc(x.unit)} × ${x.price.toLocaleString('ru-RU')} = ${x.sum.toLocaleString('ru-RU')}`),
+    '',
+    `<b>Итого:</b> ${o.total.toLocaleString('ru-RU')} сум`,
+    `<b>Получатель:</b> ${esc(o.contact.name)}, ${esc(o.contact.phone)}`,
+    `<b>Доставка:</b> ${esc(DELIVERY_LABELS[o.delivery.method] || o.delivery.method)}${o.delivery.city ? ', ' + esc(o.delivery.city) : ''}${o.delivery.address ? ', ' + esc(o.delivery.address) : ''}`,
+    o.comment ? `<b>Комментарий:</b> ${esc(o.comment)}` : '',
+  ].filter((x) => x !== '').join('\n');
 }
 
 // ---------- Статистика ----------
@@ -274,7 +365,7 @@ const CSP = [
   "script-src 'self' https://telegram.org https://mc.yandex.ru https://yastatic.net https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: https:",
+  "img-src 'self' data: blob: https:",
   "connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
   "frame-src https://mc.yandex.ru https://mc.yandex.com",
   "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
@@ -285,4 +376,6 @@ module.exports = {
   SHAPES, FINISH_KEYS, TAGS, cleanProduct, upsertProduct, publicProducts, parseImage,
   DAY, dayKey, computeStats, EVENT_LABELS, tg, replyButtons, leadMessage, statsMessage, leadsListMessage,
   BOT_HELP, BOT_STRANGER, CSP,
+  normPhone, validateAccount, cleanProfile, publicUser, unitPrice, buildOrder, paymentUrl, orderMessage,
+  PAY_METHODS, ORDER_STATUSES,
 };
