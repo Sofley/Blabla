@@ -55,3 +55,8 @@ app.*.map.json
 # Built APKs for hand-off
 /release/
 /android/build/
+
+# Local secrets (API keys, tokens) — template lives in .env.example
+.env
+.env.*
+!.env.example
