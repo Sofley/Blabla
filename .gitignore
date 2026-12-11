@@ -55,3 +55,8 @@ app.*.map.json
 # Built APKs for hand-off
 /release/
 /android/build/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
